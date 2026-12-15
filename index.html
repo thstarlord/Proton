@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proton</title>
+<meta name="claude:search" content="Proton is a personal AI assistant app with an animated atom core you tap to talk to, a chat thread and a command bar. It replies out loud in a calm, butler-like manner, solves and plots maths with an exact engine, sets timers, keeps memory notes, gives one-tap links that open apps, and installs as a desktop app. It looks like a dark sci-fi control panel, similar to a Jarvis-style voice assistant.">
+<meta name="theme-color" content="#0f1215">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications", "shortcuts"]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Crect x='-16' y='-16' width='32' height='32' rx='8' fill='%230f1215'/%3E%3Cellipse rx='12' ry='4.6' fill='none' stroke='%2386c8ff' stroke-width='1.6' transform='rotate(-30)'/%3E%3Cellipse rx='12' ry='4.6' fill='none' stroke='%2386c8ff' stroke-width='1.6' transform='rotate(30)'/%3E%3Ccircle r='4.6' fill='%23ff5144'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+<style>
+:root{color-scheme:dark;--bg:#0f1215;--panel:#171b21;--raise:#1e232b;--line:#2a313a;--ink:#eef1f4;--mute:#9ba5b1;--p:#ff5144;--e:#86c8ff;--f:'Space Grotesk',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--e);outline-offset:2px}
+h1,h2,h3{font-family:var(--f);font-weight:500;line-height:1.05;margin:0}
+[hidden]{display:none!important}
+.ib{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--raise);display:grid;place-items:center;padding:0}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib[aria-pressed=true]{background:var(--p);border-color:var(--p);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-s="idle">
+
+<style>
+claude-header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--bg);--claude-background:var(--raise);--claude-color:var(--ink);--claude-radius:12px;--claude-height:44px}
+.brand{display:flex;align-items:center;gap:9px;margin-right:auto;flex:none}
+.brand b{font:600 22px/1 var(--f)}
+.tag{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:4px 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.tag i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:7px;vertical-align:0}
+.tag.on{color:var(--ink)}.tag.on i{background:var(--e)}.tag.bad i{background:var(--p)}
+.tag{flex:0 1 auto;min-width:0}
+@media (max-width:560px){.tag{display:none}.brand b{font-size:20px}}
+</style>
+<claude-header>
+  <div class="brand"><svg width="30" height="30" viewBox="-16 -16 32 32" aria-hidden="true"><ellipse rx="14" ry="5.4" fill="none" stroke="#86c8ff" stroke-width="1.6" transform="rotate(-30)"/><ellipse rx="14" ry="5.4" fill="none" stroke="#86c8ff" stroke-width="1.6" transform="rotate(30)"/><circle r="5" fill="#ff5144"/></svg><b>Proton</b></div>
+  <span id="brainTag" class="tag" role="status"><i></i><span id="brainTxt">Starting up</span></span>
+  <button class="ib" id="memBtn" type="button" aria-label="Timers and memory" title="Timers and memory"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+  <button class="ib" id="speakBtn" type="button" aria-pressed="false" aria-label="Speak replies" title="Speak replies"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+  <button class="ib" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+</claude-header>
+
+<style>
+.app{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.core{background:var(--panel);overflow:auto;padding:18px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:16px;border-bottom:1px solid var(--line)}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+#core{all:unset;box-sizing:border-box;display:block;flex:none;cursor:pointer;border-radius:50%;width:min(100%,44vh);aspect-ratio:1}
+#core:focus-visible{outline:2px solid var(--e);outline-offset:4px}
+#atom{display:block;width:100%;height:100%;overflow:visible}
+#atom .orb ellipse{fill:none;stroke:#86c8ff;stroke-opacity:.42;stroke-width:1.6}
+#atom .el{fill:#86c8ff}
+#atom .nuc circle{stroke:#0f1215;stroke-width:1.6}
+#atom .orb,#atom .nuc,#atom .ring{transform-box:fill-box;transform-origin:center}
+#atom .ring{opacity:0}
+body[data-s=think] #atom .orb{animation:spin 7s linear infinite}
+body[data-s=think] #atom .nuc{animation:pulse 1.3s ease-in-out infinite}
+body[data-s=speak] #atom .nuc{animation:pulse .55s ease-in-out infinite}
+body[data-s=listen] #atom .ring{animation:ping 1.5s ease-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@keyframes ping{from{transform:scale(.85);opacity:.9}to{transform:scale(1.9);opacity:0}}
+.hi h1{font-size:clamp(30px,3.4vw,46px)}
+.status{margin:6px 0 0;color:var(--mute);font-size:15px}
+#load .pb{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:8px}
+#load .pb i{display:block;height:100%;width:0;background:var(--p);transition:width .3s}
+#load p{margin:6px 0 0;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{min-height:44px;padding:8px 15px;border-radius:22px;border:1px solid var(--line);background:var(--raise);font-size:15px;text-align:left}
+.chip:hover{border-color:#4a5563}
+.chip.hot{background:var(--p);border-color:var(--p);color:#fff;font-weight:600}
+#side{display:flex;flex-direction:column;gap:8px}
+#side h2{font-size:19px;margin-top:6px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.list li{display:flex;align-items:center;gap:8px;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 12px;min-height:48px}
+.list li span{flex:1;overflow-wrap:anywhere;font-size:15px}
+.list li b{font:500 18px/1 var(--f);font-variant-numeric:tabular-nums}
+.list li.done b{color:var(--p)}
+.x{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:transparent;color:var(--mute);font-size:22px;line-height:1}
+.x:hover{color:var(--ink);background:var(--line)}
+.empty{color:var(--mute);font-size:14px;margin:0}
+.sync{font-size:13px;color:var(--mute);margin:4px 0 0}
+#shut{display:none}
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+  .app{grid-template-columns:minmax(300px,37%) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .core{border-bottom:0;border-right:1px solid var(--line)}
+  #memBtn{display:none}
+}
+@media (max-width:899px),(max-aspect-ratio:1/1){
+  .core{padding:10px 16px 12px;gap:10px;overflow:visible}
+  .hero{flex-direction:row;text-align:left;gap:14px}
+  #core{width:clamp(72px,15vh,150px)}
+  .hi h1{font-size:clamp(26px,6vw,40px)}
+  .status{font-size:14px;margin-top:4px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;white-space:nowrap}
+  #side{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:75%;overflow:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:14px 16px max(18px,env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
+  body.mem #side{transform:none}
+  #shut{display:block;align-self:flex-end}
+}
+</style>
+<main class="app">
+<section class="core" aria-label="Proton core">
+  <div class="hero">
+    <button type="button" id="core" aria-label="Talk to Proton" title="Tap to talk"><svg id="atom" viewBox="-150 -150 300 300" aria-hidden="true">
+      <defs>
+        <radialGradient id="gP" cx="36%" cy="30%" r="72%"><stop offset="0" stop-color="#ffb4a9"/><stop offset=".45" stop-color="#ff5144"/><stop offset="1" stop-color="#ad160c"/></radialGradient>
+        <radialGradient id="gN" cx="36%" cy="30%" r="72%"><stop offset="0" stop-color="#e8eef6"/><stop offset=".5" stop-color="#8f9bad"/><stop offset="1" stop-color="#465163"/></radialGradient>
+        <radialGradient id="gH"><stop offset="0" stop-color="#ff5144" stop-opacity=".26"/><stop offset="1" stop-color="#ff5144" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle r="118" fill="url(#gH)"/>
+      <circle class="ring" r="64" fill="none" stroke="#86c8ff" stroke-width="2"/>
+      <g class="orb">
+        <g transform="rotate(-28)"><ellipse rx="132" ry="44"/><circle class="el" r="7"><animateMotion dur="3.4s" repeatCount="indefinite" path="M132,0 A132,44 0 1,1 -132,0 A132,44 0 1,1 132,0"/></circle></g>
+        <g transform="rotate(32)"><ellipse rx="132" ry="44"/><circle class="el" r="7"><animateMotion dur="4.7s" begin="-1.3s" repeatCount="indefinite" path="M132,0 A132,44 0 1,1 -132,0 A132,44 0 1,1 132,0"/></circle></g>
+        <g transform="rotate(92)"><ellipse rx="132" ry="44"/><circle class="el" r="7"><animateMotion dur="5.9s" begin="-2.6s" repeatCount="indefinite" path="M132,0 A132,44 0 1,1 -132,0 A132,44 0 1,1 132,0"/></circle></g>
+      </g>
+      <g class="nuc">
+        <circle cx="-18" cy="-18" r="23" fill="url(#gN)"/><circle cx="12" cy="-24" r="23" fill="url(#gP)"/><circle cx="30" cy="-1" r="23" fill="url(#gP)"/>
+        <circle cx="-30" cy="8" r="23" fill="url(#gN)"/><circle cx="3" cy="2" r="23" fill="url(#gP)"/>
+        <circle cx="-12" cy="26" r="23" fill="url(#gP)"/><circle cx="21" cy="24" r="23" fill="url(#gN)"/>
+      </g>
+    </svg></button>
+    <div class="hi">
+      <h1 id="greet">Hello</h1>
+      <p id="status" class="status">Ready</p>
+      <div id="load" hidden><div class="pb"><i id="pbI"></i></div><p id="loadTxt">Preparing…</p></div>
+    </div>
+  </div>
+  <div class="chips" id="chips" aria-label="Quick commands"></div>
+  <div id="side" aria-label="Timers and memory">
+    <button class="x" id="shut" type="button" aria-label="Close">×</button>
+    <h2>Timers</h2>
+    <ul class="list" id="timers"></ul>
+    <p class="empty" id="noTimers">No timers running. Try “timer 10 min tea”. They ring while Proton is open.</p>
+    <h2>Memory</h2>
+    <ul class="list" id="notes"></ul>
+    <p class="empty" id="noNotes">Say “remember …” and Proton keeps it here and uses it in answers.</p>
+    <p class="sync" id="syncTxt"></p>
+  </div>
+</section>
+
+<style>
+.chat{display:flex;flex-direction:column;min-height:0}
+.log{flex:1;min-height:0;overflow-y:auto;padding:18px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:16px}
+.wel{margin:0;color:var(--mute);max-width:62ch;font-size:15px}
+.exnote{margin:0;font-size:13px;color:var(--mute)}
+.msg{width:100%;max-width:780px}
+.msg.u{align-self:flex-end;width:auto;max-width:min(560px,86%)}
+.bub{background:#1d3350;border:1px solid #2b4a70;color:#f3f8ff;padding:10px 14px;border-radius:16px 16px 4px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.who{font:500 13px/1 var(--f);color:var(--p);margin:0 0 7px;display:flex;align-items:center;gap:7px}
+.who::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--p)}
+.lead{margin:0 0 8px;font:500 17px/1.45 var(--f);color:#fff}
+.cards{display:grid;gap:10px}
+.cards:not(:empty){margin-bottom:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.ct{font-size:13px;color:var(--mute);margin-bottom:2px}
+.tx{overflow-x:auto;overflow-y:hidden}
+.tx .katex-display{margin:.35em 0;text-align:left}
+.tx .katex-display>.katex{text-align:left}
+.tx.out{color:#fff;font-size:1.12em}
+.tx.plain{font:500 18px/1.4 var(--f);padding:4px 0;overflow-wrap:anywhere}
+.ap,.nt{font-size:14px;color:var(--mute);margin:2px 0 0;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.sm{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--raise);font-size:14px}
+.card.plot canvas{display:block;width:100%;border-radius:10px;background:#0b0e12}
+.card.plot .ct{margin:8px 0 0}
+.act{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;background:var(--p);color:#fff;font-weight:600;text-decoration:none}
+.act:hover{filter:brightness(1.08)}
+.card.err{border-color:#6b2c26;color:#ffcfc8}
+.card.timer b,.card.note b{font-family:var(--f);font-weight:500}
+.md{contain:paint;overflow:auto}
+.src{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.src a{font-size:13px;color:var(--e);border:1px solid var(--line);border-radius:99px;padding:5px 11px;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots{display:inline-flex;gap:5px;padding:8px 0}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--mute);animation:blink 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25}}
+.bar{display:flex;align-items:flex-end;gap:8px;padding:10px max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--bg)}
+#q{flex:1;resize:none;min-height:44px;max-height:168px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:16px;line-height:1.45}
+#q::placeholder{color:#7d8794}
+.go{background:var(--p);border-color:var(--p);color:#fff}
+.go .s2,.go.stop .s1{display:none}.go.stop .s2{display:block}
+#micBtn[aria-pressed=true]{background:var(--e);border-color:var(--e);color:#0f1215}
+</style>
+<section class="chat" aria-label="Conversation">
+  <div id="log" class="log" role="log" aria-live="polite">
+    <p class="wel">Proton online. Ask me anything, or give me an order: <b>solve</b>, <b>integrate</b>, <b>plot</b>, <b>convert</b>, <b>timer</b>, <b>remember</b>, <b>open</b>, <b>search</b>. Tap the core to talk.</p>
+  </div>
+  <form id="bar" class="bar" autocomplete="off">
+    <button type="button" class="ib" id="micBtn" hidden aria-pressed="false" aria-label="Speak to Proton" title="Speak to Proton"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <textarea id="q" rows="1" placeholder="Ask Proton, or type a command" aria-label="Message Proton"></textarea>
+    <button type="submit" class="ib go" id="sendBtn" aria-label="Send"><svg class="s1" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg><svg class="s2" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
+  </form>
+</section>
+</main>
+
+<style>
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}
+.dl h3{font:500 15px/1.2 var(--f);color:var(--mute);margin:6px 0 -6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media (max-width:440px){.two{grid-template-columns:minmax(0,1fr)}}
+.dl input[type=password]{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--raise);padding:8px 12px;font-size:16px;width:100%}
+.dl .info a{color:var(--e)}
+dialog::backdrop{background:rgba(5,7,9,.6)}
+.dl{padding:18px;display:grid;gap:16px}
+.dl h2{font-size:24px}
+.fld{display:grid;gap:6px}
+.fld>span{font-size:14px;color:var(--mute)}
+.dl input[type=text],.dl select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--raise);padding:8px 12px;font-size:16px;width:100%}
+.tg{display:flex;align-items:center;gap:12px;min-height:44px}
+.tg input{width:22px;height:22px;accent-color:var(--p);flex:none}
+.tg small{display:block;color:var(--mute);font-size:13px}
+.dl .info{font-size:14px;color:var(--mute);margin:0;line-height:1.5}
+.dl .btns{display:flex;flex-wrap:wrap;gap:8px}
+.alarm{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:50;background:var(--p);color:#fff;border-radius:16px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:calc(100% - 24px)}
+.alarm b{font:500 18px/1.2 var(--f)}
+.alarm button{min-height:44px;padding:8px 18px;border-radius:12px;border:0;background:#fff;color:#0f1215;font-weight:600}
+</style>
+<dialog id="dlg" aria-label="Proton settings">
+  <form class="dl" method="dialog">
+    <h2>Settings</h2>
+    <div class="two">
+      <label class="fld"><span>Your name</span><input type="text" id="sName" maxlength="40" placeholder="Your name"></label>
+      <label class="fld"><span>Proton calls you</span><select id="sTitle"><option value="Boss">Boss</option><option value="Ma'am">Ma'am</option><option value="Sir">Sir</option><option value="name">My name</option><option value="">Nothing</option></select></label>
+    </div>
+    <h3>Voice</h3>
+    <label class="tg"><input type="checkbox" id="sSpeak"><span>Speak replies aloud<small>Proton reads its answers out.</small></span></label>
+    <label class="tg"><input type="checkbox" id="sGreet"><span>Greet me out loud<small>A short spoken hello when you start using Proton.</small></span></label>
+    <label class="tg" id="handsRow" hidden><input type="checkbox" id="sHands"><span>Hands-free conversation<small>After each spoken reply Proton listens again. Say “stop listening” to end.</small></span></label>
+    <div class="two">
+      <label class="fld" id="voiceRow"><span>Voice</span><select id="sVoice"><option value="glassy">Glassy</option><option value="rounded">Rounded</option><option value="airy">Airy</option><option value="buttery">Buttery</option></select></label>
+      <label class="fld" id="sysVoiceRow" hidden><span>Voice</span><select id="sSysVoice"></select></label>
+      <label class="fld"><span>Pace</span><select id="sRate"><option value="0.92">Measured</option><option value="1">Normal</option><option value="1.12">Brisk</option></select></label>
+    </div>
+    <h3>Brain</h3>
+    <label class="tg"><input type="checkbox" id="sDeep"><span>Deep thinking<small id="deepHelp">Slower, stronger reasoning for hard problems.</small></span></label>
+    <label class="tg" id="webRow" hidden><input type="checkbox" id="sWeb"><span>Live web search<small>For news and current facts. Maths tools pause while it is on.</small></span></label>
+    <div id="apiBox" class="fld" hidden>
+      <label class="fld"><span>Which brain</span><select id="sBrain"><option value="auto">Auto: Claude when online, on-device when offline</option><option value="device">On-device only (private, free)</option><option value="api">Claude API only</option></select></label>
+      <label class="fld"><span>Claude API key (optional, stays on this device)</span><input type="password" id="sKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+      <p class="info">Get a key at <a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">platform.claude.com</a>. It is billed pay-as-you-go, separately from your Claude plan. Set a monthly limit there and never share the key.</p>
+    </div>
+    <label class="fld" id="modelRow" hidden><span>On-device brain (downloads once, then works offline)</span><select id="sModel"></select></label>
+    <p class="info" id="brainInfo"></p>
+    <div class="btns">
+      <button type="button" class="sm" id="sInstall" hidden>Install as desktop app</button>
+      <button type="button" class="sm" id="sDesk" hidden>Allow alerts and the Alt+Shift+P shortcut</button>
+      <button type="button" class="sm" id="sPwa" hidden>Install Proton app</button>
+    </div>
+    <div class="btns">
+      <button type="button" class="sm" id="sClear">Clear conversation</button>
+      <button type="button" class="sm" id="sForget">Clear memory</button>
+      <button type="button" class="sm" id="sDrop" hidden>Delete downloaded brain</button>
+    </div>
+    <div class="btns"><button class="sm" value="close" style="background:var(--p);border-color:var(--p);color:#fff">Done</button></div>
+  </form>
+</dialog>
+<div id="alarm" class="alarm" role="alertdialog" aria-live="assertive" hidden><b id="alarmTxt">Timer done</b><button type="button" id="alarmStop">Stop</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mathjs@15.3.0/lib/browser/math.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nerdamer-prime@1.5.0/all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script>
+function makeProtonMath(math, N) {
+  const SUP = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'};
+  const FN = 'sqrt|cbrt|sin|cos|tan|sec|csc|cot|asin|acos|atan|sinh|cosh|tanh|log|log10|log2|ln|exp|abs|floor|ceil|round|det|inv|transpose|mean|median|mode|std|variance|sum|prod|max|min|gcd|lcm|factorial|nthRoot|pow|mod|combinations|permutations|erf|gamma|pi|e|i|phi|tau|speedOfLight|planckConstant|gravitationConstant|avogadro|boltzmann|elementaryCharge|electronMass|protonMass|gasConstant|faraday|vacuumPermittivity|gravity';
+  const START = new RegExp('^\\s*([\\d.(\\[\\-+]|(' + FN + ')\\b)', 'i');
+  const KNOWN = new Set(('sin cos tan sec csc cot asin acos atan sinh cosh tanh sqrt cbrt log ln exp abs pi deg mod floor ceil round infinity erf gamma factorial ' +
+    'alpha beta theta lambda mu sigma omega phi tau rho delta').split(' '));
+
+  const norm = s => String(s).trim()
+    .replace(/[×✕·]/g, '*').replace(/÷/g, '/').replace(/[−–—]/g, '-')
+    .replace(/π/g, 'pi').replace(/∞/g, 'Infinity')
+    .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^(' + [...m].map(c => SUP[c]).join('') + ')')
+    .replace(/√\s*\(/g, 'sqrt(').replace(/√\s*([\d.]+|[a-z])/gi, 'sqrt($1)')
+    .replace(/°\s*([CF])\b/g, ' deg$1').replace(/°/g, ' deg')
+    .replace(/\bln\s*\(/g, 'log(').replace(/\*\*/g, '^');
+
+  const onlyMath = e => (e.match(/[a-z]+/gi) || []).every(w => w.length === 1 || KNOWN.has(w.toLowerCase()));
+  const escT = s => String(s).replace(/[\\{}$&#^_%~]/g, m => '\\' + m);
+  const tex = s => { try { return math.parse(s).toTex({ parenthesis: 'auto', implicit: 'hide' }); } catch (e) { try { return N.convertToLaTeX(s); } catch (e2) { return '\\text{' + escT(s) + '}'; } } };
+  const ntex = s => { try { return N(s).toTeX(); } catch (e) { return tex(s); } };
+  const eqTex = p => p.split('=').map(tex).join('=');
+
+  const fmt = v => {
+    if (math.isComplex && math.isComplex(v)) {
+      let re = v.re, im = v.im; const m = Math.max(Math.abs(re), Math.abs(im));
+      if (Math.abs(re) < 1e-12 * m) re = 0; if (Math.abs(im) < 1e-12 * m) im = 0;
+      v = im === 0 ? re : math.complex(re, im);
+    }
+    return math.format(v, { precision: 12, lowerExp: -6, upperExp: 15 });
+  };
+  const outTex = s => {
+    const m = String(s).match(/^(-?\d+(?:\.\d+)?)(?:e([+-]?\d+))?$/);
+    if (m) return m[2] ? m[1] + '\\times 10^{' + (+m[2]) + '}' : m[1];
+    try { return math.parse(s).toTex({ parenthesis: 'auto' }); } catch (e) { return '\\text{' + escT(s) + '}'; }
+  };
+  const dec = s => { try { const d = Number(N(String(s)).evaluate().text('decimals')); return isFinite(d) ? d : null; } catch (e) { return null; } };
+  const pickVar = e => { try { const v = N(e.replace(/=/, '-(') + (e.includes('=') ? ')' : '')).variables(); return v.includes('x') ? 'x' : (v[0] || 'x'); } catch (er) { return 'x'; } };
+
+  function calc(raw) {
+    const e = norm(raw).replace(/(\d+(?:\.\d+)?)\s*%\s*of\s+/gi, '($1/100)*');
+    let v = math.evaluate(e);
+    if (v === undefined || v === null || typeof v === 'function' || (v && v.isHelp) || (v && v.isResultSet)) throw new Error('Not a value');
+    if (typeof v === 'number' && Math.abs(v) < 1e-13 && /sin|cos|tan|pi/.test(e)) v = 0;
+    if (math.isUnit && math.isUnit(v) && !/\bto\b/.test(e) && v.simplify) { try { v = v.simplify(); } catch (er) {} }
+    const out = fmt(v).replace(/\bdeg([CF])\b/g, '°$1');
+    const r = { title: 'Calculation', inTex: tex(e).replace(/\\mathrm\{deg([CF])\}/g, '{}^\\circ\\mathrm{$1}'), outTex: outTex(fmt(v)).replace(/\\mathrm\{deg([CF])\}/g, '{}^\\circ\\mathrm{$1}'), plain: out, input: e };
+    if (typeof v === 'number' && !/[\[;]|\bto\b/.test(e)) {
+      try {
+        const ex = N(e); const s = ex.toString();
+        const plainish = /^[\d()*\/+\-^.\s]*$/.test(s.replace(/sqrt|pi|\be\b|\bi\b|log/g, ''));
+        if (!ex.variables().length && plainish && s !== out && s.length < 70) {
+          const d = dec(s);
+          if (d !== null && Math.abs(d - v) <= 1e-9 * Math.max(1, Math.abs(v))) { r.exact = s; r.outTex = /^-?\d+$/.test(s) ? s : ex.toTeX(); r.approx = out; }
+        }
+      } catch (er) {}
+    }
+    return r;
+  }
+
+  function solve(raw, v) {
+    const parts = norm(raw).split(/\s*(?:,|;|\band\b)\s*/).filter(Boolean).map(p => p.includes('=') ? p : p + '=0');
+    if (parts.length > 1) {
+      const inTex = '\\begin{cases}' + parts.map(eqTex).join('\\\\') + '\\end{cases}';
+      const sol = N.solveEquations(parts.slice());
+      if (!sol || !sol.length) throw new Error('No solution found for that system');
+      return { title: 'Solve system', inTex,
+        outTex: sol.map(([k, val]) => k + '=' + ntex(String(val))).join(',\\quad '),
+        plain: sol.map(([k, val]) => k + ' = ' + val).join(', ') };
+    }
+    const eq = parts[0];
+    if (!/[a-z]/i.test(eq.replace(/\b(sqrt|sin|cos|tan|log|exp|abs|pi)\b/g, ''))) {
+      const t = math.evaluate(eq.replace(/=+/, '=='));
+      return { title: 'Check', inTex: eqTex(eq), outTex: t ? '\\text{True}' : '\\text{False}', plain: t ? 'True' : 'False' };
+    }
+    v = v || pickVar(eq);
+    const res = N.solve(eq, v);
+    let sols = ((res.symbol && res.symbol.elements) || []).map(String);
+    if (!sols.length) throw new Error('No solution found for ' + v);
+    const ugly = sols.some(s => /\d{7,}/.test(s));
+    let note = '';
+    if (ugly) {
+      sols = sols.map(dec).filter(d => d !== null).map(d => +d.toPrecision(10))
+        .filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => Math.abs(a) - Math.abs(b)).slice(0, 6).sort((a, b) => a - b).map(String);
+      note = 'Numerical solutions nearest 0 (there may be more).';
+    }
+    const r = { title: 'Solve for ' + v, inTex: eqTex(eq), outTex: sols.map(s => v + '=' + (ugly ? s : ntex(s))).join(',\\quad '), plain: sols.map(s => v + ' = ' + s).join(', '), note };
+    if (!ugly) {
+      const ap = sols.map(s => { const d = dec(s); return d === null ? null : +d.toPrecision(8); });
+      if (ap.every(d => d !== null) && sols.some((s, i) => String(ap[i]) !== s)) r.approx = ap.map(d => v + ' ≈ ' + d).join(', ');
+    }
+    return r;
+  }
+
+  function simpson(e, v, a, b) {
+    const f = math.compile(e), n = 2000, h = (b - a) / n;
+    const at = x => { const y = f.evaluate({ [v]: x }); const z = typeof y === 'number' ? y : Number(y); if (!isFinite(z)) throw new Error('Function is undefined inside the interval'); return z; };
+    let s = at(a) + at(b);
+    for (let k = 1; k < n; k++) s += (k % 2 ? 4 : 2) * at(a + k * h);
+    return s * h / 3;
+  }
+
+  function integrate(raw, v, a, b) {
+    const e = norm(raw); v = v || pickVar(e);
+    if (a != null && a !== '' && b != null && b !== '') {
+      const A = norm(a), B = norm(b);
+      let exact = null, num = null;
+      try { const r = N(`defint(${e},${A},${B},${v})`); if (!/defint|integrate/.test(r.toString())) exact = r; } catch (er) {}
+      try { num = simpson(e, v, math.evaluate(A), math.evaluate(B)); } catch (er) {}
+      if (!exact && num === null) throw new Error("Couldn't integrate that over this interval");
+      const xs = exact ? exact.toString() : fmt(num);
+      const r = { title: 'Definite integral', inTex: `\\int_{${tex(A)}}^{${tex(B)}} ${tex(e)}\\,d${v}`, outTex: exact ? exact.toTeX() : outTex(fmt(num)), plain: xs, note: exact ? '' : 'Numerical value (Simpson’s rule).' };
+      if (exact && num !== null && fmt(num) !== xs) r.approx = '≈ ' + fmt(+num.toPrecision(10));
+      return r;
+    }
+    const r = N.integrate(e, v); const s = r.toString();
+    if (/integrate\(/.test(s)) throw new Error('No closed form found. Try a definite integral, e.g. "integrate ' + raw + ' from 0 to 1".');
+    return { title: 'Integral', inTex: `\\int ${tex(e)}\\,d${v}`, outTex: r.toTeX() + '+C', plain: s + ' + C' };
+  }
+
+  function diff(raw, v, n) {
+    const e = norm(raw); v = v || pickVar(e); n = Math.max(1, Math.min(6, +n || 1));
+    const r = N.diff(e, v, n);
+    const op = n > 1 ? `\\frac{d^{${n}}}{d${v}^{${n}}}` : `\\frac{d}{d${v}}`;
+    return { title: n > 1 ? 'Derivative (order ' + n + ')' : 'Derivative', inTex: op + '\\left[' + tex(e) + '\\right]', outTex: r.toTeX(), plain: r.toString() };
+  }
+
+  function limit(raw, v, a) {
+    const e = norm(raw); v = v || pickVar(e);
+    const A = norm(a).replace(/^\+?inf(inity)?$/i, 'Infinity').replace(/^-inf(inity)?$/i, '-Infinity');
+    const head = `\\lim_{${v}\\to ${A.replace('Infinity', '\\infty')}} ${tex(e)}`;
+    try { const r = N(`limit(${e},${v},${A})`); if (!/limit/.test(r.toString())) return { title: 'Limit', inTex: head, outTex: r.toTeX(), plain: r.toString() }; } catch (er) {}
+    const f = math.compile(e), at = x => Number(f.evaluate({ [v]: x }));
+    let est;
+    if (/Infinity/.test(A)) est = at((A.startsWith('-') ? -1 : 1) * 1e7);
+    else {
+      const a0 = math.evaluate(A), l = at(a0 - 1e-7), r = at(a0 + 1e-7); est = (l + r) / 2;
+      if (!isFinite(est) || Math.abs(l - r) > 1e-3 * Math.max(1, Math.abs(est))) throw new Error('The limit may not exist: left and right values differ.');
+    }
+    if (!isFinite(est)) throw new Error('The limit seems to be infinite or undefined.');
+    return { title: 'Limit', inTex: head, outTex: outTex(fmt(+est.toPrecision(9))), plain: fmt(+est.toPrecision(9)), note: 'Numerical estimate.' };
+  }
+
+  function alg(op, raw) {
+    const e = norm(raw); const r = N(`${op}(${e})`);
+    return { title: op[0].toUpperCase() + op.slice(1), inTex: tex(e), outTex: r.toTeX(), plain: r.toString() };
+  }
+
+  function plotSpec(raw) {
+    const m = String(raw).match(/^(.*?)(?:\s+(?:from|for\s+x\s+from|x\s+from|between)\s+(.+?)\s+(?:to|and)\s+(.+))?$/i);
+    const exprs = m[1].split(/\s*(?:,|;|\band\b|&)\s*/).map(s => norm(s).replace(/^(y|f\(x\))\s*=\s*/i, '')).filter(Boolean).slice(0, 4);
+    if (!exprs.length) throw new Error('Nothing to plot');
+    exprs.forEach(s => math.compile(s));
+    let a = -10, b = 10;
+    if (m[2]) { a = Number(math.evaluate(norm(m[2]))); b = Number(math.evaluate(norm(m[3]))); }
+    if (!(isFinite(a) && isFinite(b) && b > a)) throw new Error('The x-range needs two numbers, smaller first');
+    return { exprs, xmin: a, xmax: b };
+  }
+
+  function run(op, a) {
+    switch (op) {
+      case 'calculate': return calc(a.expression);
+      case 'solve': return solve(a.expression, a.variable);
+      case 'integrate': return integrate(a.expression, a.variable, a.lower, a.upper);
+      case 'differentiate': return diff(a.expression, a.variable, a.order);
+      case 'limit': return limit(a.expression, a.variable, a.approaches);
+      case 'simplify': case 'expand': case 'factor': return alg(op, a.expression);
+    }
+    throw new Error('Unknown operation ' + op);
+  }
+
+  function parse(text) {
+    const s = String(text).trim().replace(/^(hey\s+)?proton[,:!]?\s*/i, '').replace(/^(please|pls|can you|could you)\s+/i, '').replace(/\?+$/, '').trim();
+    let m;
+    if ((m = s.match(/^(?:plot|graph|draw)\s+(?:the\s+)?(?:graph\s+of\s+)?(.+)$/i))) return { op: 'plot', args: { spec: m[1] } };
+    if ((m = s.match(/^solve\s+(.+?)(?:\s+for\s+([a-z]\w*))?$/i))) return { op: 'solve', args: { expression: m[1], variable: m[2] } };
+    if ((m = s.match(/^(?:(second|2nd|third|3rd)\s+)?(?:derivative\s+of|differentiate|derive|d\/d([a-z]))\s*(.+?)(?:\s+(?:with\s+respect\s+to|wrt|w\.r\.t\.?)\s+([a-z]))?$/i)))
+      return { op: 'differentiate', args: { expression: m[3], variable: m[4] || m[2], order: /second|2nd/i.test(m[1] || '') ? 2 : /third|3rd/i.test(m[1] || '') ? 3 : 1 } };
+    if ((m = s.match(/^(?:integrate|integral\s+of|integral|∫)\s+(.+?)(?:\s*d([a-z]))?(?:\s+(?:from|between)\s+(.+?)\s+(?:to|and)\s+(.+))?$/i)))
+      return { op: 'integrate', args: { expression: m[1], variable: m[2], lower: m[3], upper: m[4] } };
+    if ((m = s.match(/^(?:limit|lim)\s+(?:of\s+)?(.+?)\s+as\s+([a-z])\s*(?:->|→|to|approaches|tends\s+to)\s*(.+)$/i)))
+      return { op: 'limit', args: { expression: m[1], variable: m[2], approaches: m[3] } };
+    if ((m = s.match(/^(simplify|expand|factori[sz]e|factor)\s+(.+)$/i))) return { op: m[1].toLowerCase().replace(/factori[sz]e/, 'factor'), args: { expression: m[2] } };
+    if ((m = s.match(/^(mean|average|avg|median|std|standard\s+deviation|variance|sum|max|min)\s+(?:of\s+)?(-?[\d.]+(?:\s*[,\s]\s*-?[\d.]+)+)$/i))) {
+      const k = m[1].toLowerCase().replace(/\s+/g, ' ');
+      const f = { average: 'mean', avg: 'mean', 'standard deviation': 'std' }[k] || k;
+      return { op: 'calculate', args: { expression: f + '([' + m[2].trim().split(/[\s,]+/).join(',') + '])' } };
+    }
+    const e = s.replace(/^(?:what(?:'s|\s+is)\s+|calculate\s+|compute\s+|evaluate\s+|calc\s+|convert\s+|find\s+|=\s*)/i, '').replace(/\s*=\s*$/, '').trim();
+    if (!e || e.length > 200) return null;
+    const ne = norm(e);
+    if (START.test(ne) && !/=/.test(ne)) { try { const r = calc(e); return { op: 'calculate', args: { expression: e }, result: r }; } catch (er) {} }
+    if (/=/.test(ne) && onlyMath(ne) && !/==|<=|>=/.test(ne)) return { op: 'solve', args: { expression: e } };
+    if (onlyMath(ne) && /[a-z]/i.test(ne) && /[\d^*/+\-]/.test(ne) && /^[\w\s.^*/+\-()]+$/.test(ne)) {
+      try { N(ne); return { op: 'factor', args: { expression: e } }; } catch (er) {}
+    }
+    return null;
+  }
+
+  return { norm, calc, solve, integrate, diff, limit, alg, plotSpec, run, parse, fmt, tex };
+}
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('proton.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('proton.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const S = Object.assign({ name: '', title: 'Boss', speak: false, greet: true, hands: false, voice: 'glassy', sysVoice: '', rate: '0.92', deep: false, web: false, model: 'Qwen3-1.7B', brain: 'auto' }, LS.get('set', {}));
+const saveS = () => LS.set('set', S);
+let apiKey = LS.get('key', '');
+let hist = LS.get('hist', null);
+let notes = LS.get('notes', []);
+let timers = LS.get('timers', []);
+const ART = !!(window.claude && typeof window.claude.use === 'function');
+let PM = null;
+try { if (window.math && window.nerdamer) PM = makeProtonMath(window.math, window.nerdamer); } catch (e) {}
+const log = $('#log'), q = $('#q'), micBtn = $('#micBtn');
+const CDN_KATEX_CSS = 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css';
+const WEBLLM = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
+const MODELS = [
+  { id: 'Qwen3-0.6B', name: 'Qwen3 0.6B · fastest, basic', gb: 0.35 },
+  { id: 'Qwen3-1.7B', name: 'Qwen3 1.7B · balanced (recommended)', gb: 1.0 },
+  { id: 'Qwen3-4B', name: 'Qwen3 4B · smartest, needs 8 GB RAM', gb: 2.3 },
+  { id: 'Llama-3.2-3B-Instruct', name: 'Llama 3.2 3B · general', gb: 1.8 },
+  { id: 'Qwen2.5-Math-1.5B-Instruct', name: 'Qwen2.5 Math 1.5B · maths only', gb: 0.9 },
+  { id: 'gemma-2-2b-it', name: 'Gemma 2 2B · writing', gb: 1.5 }
+];
+const modelInfo = () => MODELS.find(m => m.id === S.model) || MODELS[1];
+
+/* ---------- shared state ---------- */
+let busy = false, ctrl = null, listening = false, base = '';
+let sampleNS = null, sampleP = null, limits = {}, tts = null, dict = null, rec = null;
+let engine = null, engineId = null, webllm = null;
+let desk = null, deskInstall = null, deskPerm = {}, pwaEvt = null;
+let sysVoices = [], handsOff = false, greeted = false;
+
+/* ---------- manner: how Proton speaks ---------- */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const addr = () => S.title === 'name' ? (S.name || '') : (S.title || '');
+const sir = (s, p) => { const a = addr(); if (!a || Math.random() > (p == null ? 0.6 : p)) return s; return s.replace(/([.!?])$/, ', ' + a + '$1'); };
+const timeGreeting = () => { const h = new Date().getHours(); return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+function greet() { const a = addr(); $('#greet').textContent = timeGreeting() + (a ? ', ' + a : ''); }
+function greetLine() {
+  const a = addr(), n = timers.filter(t => !t.done).length;
+  return timeGreeting() + (a ? ', ' + a : '') + '. Proton online' + (n ? ', with ' + n + ' timer' + (n > 1 ? 's' : '') + ' running' : '') + '. What can I do for you?';
+}
+const mathLead = t => /^Solve/.test(t) ? 'Solved.' : /^Check/.test(t) ? 'Checked.' : /integral/i.test(t) ? 'Integrated.' : /^Derivative/.test(t) ? 'Differentiated.' : /^Limit/.test(t) ? 'Limit found.' : /^Factor/.test(t) ? 'Factored.' : /^Simplify/.test(t) ? 'Simplified.' : /^Expand/.test(t) ? 'Expanded.' : pick(['Done.', 'Calculated.', 'Here you are.']);
+const sayMath = s => String(s).replace(/\s*=\s*/g, ' equals ').replace(/sqrt\(/g, 'square root of (').replace(/\*/g, ' times ').replace(/\^/g, ' to the power ').replace(/\//g, ' over ').replace(/≈/g, 'approximately ');
+
+/* ---------- status line + tag ---------- */
+const micReady = () => !!(dict || rec);
+function brainMode() {
+  if (ART) return 'claude';
+  if (S.brain === 'device') return 'device';
+  if (apiKey && (S.brain === 'api' || navigator.onLine !== false)) return 'api';
+  return S.brain === 'api' ? 'nokey' : 'device';
+}
+function readyText() {
+  const tail = micReady() ? ' Tap the core to talk.' : '';
+  if (ART) return (sampleNS ? 'At your service.' : 'Maths, timers and memory are ready.') + tail;
+  const b = brainMode();
+  if (b === 'api') return 'At your service. Claude brain online.' + tail;
+  return (engine ? 'At your service. Running on this device.' : 'At your service. The on-device brain loads on your first question.') + tail;
+}
+function setState(s, txt) { document.body.dataset.s = s; if (txt != null) $('#status').textContent = txt; }
+function setTag(txt, cls) { $('#brainTxt').textContent = txt; $('#brainTag').className = 'tag' + (cls ? ' ' + cls : ''); }
+function updTag() {
+  if (ART) return;
+  if (brainMode() === 'api') setTag('Claude API · ' + (S.deep ? 'Sonnet' : 'Haiku'), 'on');
+  else setTag('On device · ' + modelInfo().name.split(' ·')[0] + (engineId === S.model ? '' : ' (not loaded)'), engineId === S.model ? 'on' : '');
+}
+const fmtDur = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const spokenDur = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = []; if (h) p.push(h + ' hour' + (h > 1 ? 's' : '')); if (m) p.push(m + ' minute' + (m > 1 ? 's' : '')); if (x) p.push(x + ' second' + (x > 1 ? 's' : '')); return p.join(' ') || '0 seconds'; };
+const hostOf = u => { try { return new URL(u).host.replace(/^www\./, ''); } catch (e) { return u; } };
+const scrollEnd = () => { log.scrollTop = log.scrollHeight; };
+
+/* ---------- sound + voice ---------- */
+let AC = null;
+document.addEventListener('pointerdown', () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }, { passive: true });
+function beep() {
+  if (!AC) return;
+  try {
+    const t = AC.currentTime;
+    [0, 0.22].forEach(d => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.3, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.18); o.connect(g).connect(AC.destination); o.start(t + d); o.stop(t + d + 0.2); });
+  } catch (e) {}
+}
+function loadVoices() { try { sysVoices = (window.speechSynthesis && speechSynthesis.getVoices()) || []; } catch (e) { sysVoices = []; } }
+if (window.speechSynthesis) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) {} }
+function bestVoice(hindi) {
+  if (hindi) { const h = sysVoices.find(v => /^hi[-_]?/i.test(v.lang)); if (h) return h; }
+  if (S.sysVoice) { const v = sysVoices.find(v => (v.voiceURI || v.name) === S.sysVoice); if (v) return v; }
+  const tests = [v => /UK English Male/i.test(v.name), v => /en[-_]GB/i.test(v.lang) && /\bmale\b/i.test(v.name), v => /^(Daniel|Arthur|Oliver|George)\b/i.test(v.name) && /^en/i.test(v.lang), v => /en[-_]GB/i.test(v.lang), v => /en[-_]IN/i.test(v.lang), v => /^en/i.test(v.lang)];
+  for (const t of tests) { const v = sysVoices.find(t); if (v) return v; }
+  return null;
+}
+function plainForSpeech(t) {
+  return String(t || '').replace(/```[\s\S]*?```/g, ' ').replace(/\$\$[\s\S]*?\$\$/g, ' (the equation is on screen) ')
+    .replace(/\$([^$]+)\$/g, (m, x) => x.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1 over $2').replace(/\\sqrt\{([^{}]*)\}/g, 'square root of $1').replace(/\\(times|cdot)/g, ' times ').replace(/\\[a-zA-Z]+/g, ' ').replace(/[{}_]/g, ' ').replace(/\^/g, ' to the power '))
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[#*_>`|]/g, '').replace(/\s+/g, ' ').trim();
+}
+function speakOut(text) {
+  if (!S.speak) return;
+  let t = plainForSpeech(text); if (!t) return;
+  if (t.length > 1900) { t = t.slice(0, 1900); t = t.slice(0, Math.max(t.lastIndexOf('. ') + 1, 200)); }
+  if (tts) { tts.speak(t, { voice: S.voice, rate: +S.rate || 1 }).catch(() => {}); return; }
+  if (!window.speechSynthesis) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t), v = bestVoice(/[ऀ-ॿ]/.test(t));
+    if (v) { u.voice = v; u.lang = v.lang; }
+    u.rate = +S.rate || 1; u.pitch = 0.95;
+    u.onstart = () => setState('speak');
+    u.onend = u.onerror = () => {
+      if (!busy && !listening) setState('idle', readyText());
+      if (S.hands && rec && !busy && !listening && !handsOff) setTimeout(() => { if (!listening && !busy) startRec(); }, 350);
+    };
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function stopSpeech() { try { if (tts) tts.stop(); else if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
+
+/* ---------- markdown + maths rendering ---------- */
+const MD_CSS = ':host{display:block}.b{color:#eef1f4;font:16px/1.6 Inter,system-ui,sans-serif;overflow-wrap:anywhere}p{margin:.45em 0}.b>:first-child{margin-top:0}.b>:last-child{margin-bottom:0}' +
+  'h1,h2,h3,h4{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;line-height:1.2;margin:.9em 0 .35em}h1{font-size:1.35em}h2{font-size:1.2em}h3,h4{font-size:1.05em}' +
+  'ul,ol{padding-left:1.35em;margin:.4em 0}li{margin:.2em 0}strong{color:#fff}a{color:#86c8ff}' +
+  'code{background:#222833;border-radius:6px;padding:.1em .35em;font-size:.9em;font-family:ui-monospace,Menlo,Consolas,monospace}' +
+  'pre{background:#0b0e12;border:1px solid #2a313a;border-radius:10px;padding:12px;overflow:auto}pre code{background:none;padding:0}' +
+  'blockquote{margin:.5em 0;padding:.1em .9em;border-left:3px solid #ff5144;color:#c9d0d8}hr{border:0;border-top:1px solid #2a313a;margin:1em 0}' +
+  'table{border-collapse:collapse;display:block;overflow-x:auto;margin:.5em 0}th,td{border:1px solid #2a313a;padding:6px 10px;text-align:left}th{background:#1e232b}' +
+  '.katex-display{overflow-x:auto;overflow-y:hidden;padding:.25em 0;margin:.5em 0}.katex{font-size:1.08em}';
+function renderMD(host, text) {
+  const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+  if (!root.firstChild) root.innerHTML = '<link rel="stylesheet" href="' + CDN_KATEX_CSS + '"><style>' + MD_CSS + '</style><div class="b"></div>';
+  const box = root.querySelector('.b');
+  const maths = [];
+  const src = String(text || '').replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^\s$](?:[^$\n]*?[^\s$])?)\$/g, (m, a, b, c, d) => {
+    maths.push({ tex: a || b || c || d, disp: !!(a || b) }); return '@@M' + (maths.length - 1) + '@@';
+  });
+  if (window.marked && window.DOMPurify) {
+    const html = marked.parse(src, { gfm: true, breaks: true });
+    box.innerHTML = DOMPurify.sanitize(html, { FORBID_TAGS: ['style', 'form', 'button', 'textarea', 'select', 'option', 'img', 'iframe', 'video', 'audio', 'svg', 'math', 'link', 'meta'], FORBID_ATTR: ['style', 'color', 'bgcolor'] });
+    box.querySelectorAll('input').forEach(n => { if ((n.getAttribute('type') || '').toLowerCase() === 'checkbox') n.setAttribute('disabled', ''); else n.remove(); });
+    box.querySelectorAll('a').forEach(a => { const h = a.getAttribute('href') || ''; if (/^https:\/\//i.test(h)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } else a.replaceWith(document.createTextNode(a.textContent)); });
+  } else {
+    box.textContent = new DOMParser().parseFromString(src, 'text/html').body.textContent || '';
+  }
+  if (maths.length) {
+    const tw = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), hits = [];
+    while (tw.nextNode()) if (tw.currentNode.nodeValue.includes('@@M')) hits.push(tw.currentNode);
+    for (const n of hits) {
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split(/@@M(\d+)@@/).forEach((p, i) => {
+        if (i % 2 === 0) { if (p) frag.append(p); return; }
+        const mm = maths[+p], sp = document.createElement('span');
+        if (window.katex) { try { katex.render(mm.tex, sp, { displayMode: mm.disp, throwOnError: false, strict: 'ignore' }); } catch (e) { sp.textContent = mm.tex; } }
+        else sp.textContent = mm.tex;
+        frag.append(sp);
+      });
+      n.replaceWith(frag);
+    }
+  }
+}
+function texInto(el, tex, fallback) {
+  if (window.katex && tex) { try { katex.render(tex, el, { displayMode: true, throwOnError: false, strict: 'ignore' }); return; } catch (e) {} }
+  el.textContent = fallback || tex || ''; el.classList.add('plain');
+}
+
+/* ---------- plots ---------- */
+const plotRO = new ResizeObserver(es => es.forEach(e => drawPlot(e.target)));
+function niceTicks(a, b, n) {
+  const st0 = (b - a) / Math.max(2, n), mag = Math.pow(10, Math.floor(Math.log10(st0))), r = st0 / mag;
+  const st = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, out = [];
+  for (let t = Math.ceil(a / st) * st; t <= b + st * 1e-9; t += st) out.push(+t.toPrecision(12));
+  return out;
+}
+const tickTxt = t => (Math.abs(t) >= 1e5 || (Math.abs(t) < 1e-3 && t !== 0)) ? t.toExponential(1) : String(+t.toPrecision(6));
+function drawPlot(cv) {
+  const sp = cv._spec, w = cv.clientWidth; if (!sp || !w || !window.math) return;
+  const h = Math.round(Math.min(380, Math.max(210, w * 0.62))), dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv._w === w) return; cv._w = w;
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const fns = sp.exprs.map(e => { try { return math.compile(e); } catch (er) { return null; } });
+  const n = Math.min(1600, Math.max(400, w * 2)), xs = [];
+  for (let i = 0; i <= n; i++) xs.push(sp.xmin + (sp.xmax - sp.xmin) * i / n);
+  const ys = fns.map(f => xs.map(x => { if (!f) return NaN; try { const y = f.evaluate({ x }); const z = typeof y === 'number' ? y : (y && typeof y.re === 'number' && Math.abs(y.im) < 1e-12 ? y.re : NaN); return isFinite(z) ? z : NaN; } catch (er) { return NaN; } }));
+  const all = ys.flat().filter(isFinite).sort((a, b) => a - b);
+  let lo = all.length ? all[Math.floor(all.length * 0.02)] : -1, hi = all.length ? all[Math.max(0, Math.ceil(all.length * 0.98) - 1)] : 1;
+  if (!(hi > lo)) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
+  const L = 48, R = 14, T = 14, B = 28;
+  const X = x => L + (x - sp.xmin) / (sp.xmax - sp.xmin) * (w - L - R), Y = y => T + (hi - y) / (hi - lo) * (h - T - B);
+  g.fillStyle = '#0b0e12'; g.fillRect(0, 0, w, h);
+  g.font = '12px Inter, system-ui, sans-serif'; g.lineWidth = 1;
+  niceTicks(sp.xmin, sp.xmax, Math.floor((w - L - R) / 80)).forEach(t => { const px = X(t); g.strokeStyle = '#1f252e'; g.beginPath(); g.moveTo(px, T); g.lineTo(px, h - B); g.stroke(); g.fillStyle = '#8e98a5'; g.textAlign = 'center'; g.fillText(tickTxt(t), px, h - 9); });
+  niceTicks(lo, hi, Math.floor((h - T - B) / 48)).forEach(t => { const py = Y(t); g.strokeStyle = '#1f252e'; g.beginPath(); g.moveTo(L, py); g.lineTo(w - R, py); g.stroke(); g.fillStyle = '#8e98a5'; g.textAlign = 'right'; g.fillText(tickTxt(t), L - 7, py + 4); });
+  g.strokeStyle = '#59636f'; g.lineWidth = 1.3;
+  if (lo < 0 && hi > 0) { g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(w - R, Y(0)); g.stroke(); }
+  if (sp.xmin < 0 && sp.xmax > 0) { g.beginPath(); g.moveTo(X(0), T); g.lineTo(X(0), h - B); g.stroke(); }
+  const cols = ['#ff5144', '#86c8ff', '#ffd166', '#c9a7ff'];
+  g.save(); g.beginPath(); g.rect(L, T, w - L - R, h - T - B); g.clip();
+  ys.forEach((arr, k) => {
+    g.strokeStyle = cols[k % 4]; g.lineWidth = 2.4; g.lineJoin = 'round'; g.beginPath(); let pen = false;
+    for (let i = 0; i <= n; i++) {
+      const y = arr[i]; if (!isFinite(y)) { pen = false; continue; }
+      const px = X(xs[i]), py = Y(y);
+      if (pen && Math.abs(y - arr[i - 1]) > (hi - lo) * 1.2) pen = false;
+      if (!pen) { g.moveTo(px, py); pen = true; } else g.lineTo(px, py);
+    }
+    g.stroke();
+  });
+  g.restore();
+  const used = [];
+  g.font = '600 13px Inter, system-ui, sans-serif'; g.textAlign = 'right';
+  ys.forEach((arr, k) => {
+    for (let i = n; i >= 0; i--) {
+      const y = arr[i]; if (!(isFinite(y) && y >= lo && y <= hi)) continue;
+      let py = Math.max(T + 14, Math.min(h - B - 6, Y(y) - 10));
+      while (used.some(u => Math.abs(u - py) < 16)) py += 16;
+      used.push(py); g.fillStyle = cols[k % 4];
+      g.fillText('y = ' + sp.exprs[k], w - R - 4, py); break;
+    }
+  });
+}
+
+/* ---------- cards ---------- */
+function mathCard(r) { return { type: 'math', title: r.title, inTex: r.inTex, outTex: r.outTex, plain: r.plain, exact: r.exact, approx: r.approx, note: r.note, eq: !/^Solve|^Check/.test(r.title) }; }
+function copyBtn(text, label) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sm'; b.textContent = label || 'Copy';
+  b.addEventListener('click', () => { navigator.clipboard.writeText(text).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = label || 'Copy', 1400); }).catch(() => { b.textContent = 'Copy blocked here'; }); });
+  return b;
+}
+function cardEl(c) {
+  const d = document.createElement('div'); d.className = 'card ' + c.type;
+  const line = (cls, txt) => { const p = document.createElement('p'); p.className = cls; p.textContent = txt; d.append(p); return p; };
+  if (c.type === 'math') {
+    const ct = document.createElement('div'); ct.className = 'ct'; ct.textContent = 'Math engine · ' + c.title; d.append(ct);
+    const a = document.createElement('div'); a.className = 'tx'; d.append(a); texInto(a, c.inTex, '');
+    const b = document.createElement('div'); b.className = 'tx out'; d.append(b); texInto(b, (c.eq ? '=\\;' : '') + c.outTex, c.plain);
+    if (c.approx) line('ap', c.approx.includes('≈') ? c.approx : '≈ ' + c.approx);
+    if (c.note) line('nt', c.note);
+    const row = document.createElement('div'); row.className = 'row'; row.append(copyBtn(c.exact || c.plain, 'Copy result')); d.append(row);
+  } else if (c.type === 'plot') {
+    const cv = document.createElement('canvas'); cv._spec = c; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Graph of ' + c.exprs.join(', '));
+    d.append(cv); plotRO.observe(cv);
+    line('ct', 'Graph of ' + c.exprs.map(e => 'y = ' + e).join(', ') + ' for x from ' + c.xmin + ' to ' + c.xmax);
+  } else if (c.type === 'link') {
+    const a = document.createElement('a'); a.className = 'act'; a.href = c.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = (c.label || 'Open') + ' ↗'; d.append(a);
+    line('nt', c.show || hostOf(c.url));
+    if (c.copy) { const row = document.createElement('div'); row.className = 'row'; row.append(copyBtn(c.copy, 'Copy')); d.append(row); }
+  } else if (c.type === 'timer') {
+    const p = document.createElement('p'); p.style.margin = '0'; p.append('Timer set: '); const b = document.createElement('b'); b.textContent = fmtDur(c.sec); p.append(b, ' · ' + c.label); d.append(p);
+    line('nt', 'Rings while Proton is open. See Timers.');
+  } else if (c.type === 'note') {
+    const p = document.createElement('p'); p.style.margin = '0'; const b = document.createElement('b'); b.textContent = 'Saved to memory: '; p.append(b, c.text); d.append(p);
+  } else if (c.type === 'list') {
+    const ct = document.createElement('div'); ct.className = 'ct'; ct.textContent = c.title; d.append(ct);
+    const ul = document.createElement('ul'); ul.style.margin = '4px 0 0'; ul.style.paddingLeft = '1.2em';
+    (c.items.length ? c.items : ['Nothing saved yet.']).forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); }); d.append(ul);
+  } else {
+    d.className = 'card err'; d.textContent = c.text || 'Something went wrong.';
+  }
+  return d;
+}
+const cardSummary = cs => (cs || []).map(c => c.type === 'math' ? `[Proton's math engine: ${c.title}: ${c.plain}${c.approx ? ' (' + c.approx + ')' : ''}]` : c.type === 'plot' ? `[Proton drew a graph of ${c.exprs.join(', ')}]` : c.type === 'link' ? `[Proton showed a button: ${c.label} → ${c.url}]` : c.type === 'timer' ? `[Proton started a ${fmtDur(c.sec)} timer: ${c.label}]` : c.type === 'note' ? `[Saved to memory: ${c.text}]` : c.type === 'err' ? `[Error: ${c.text}]` : c.type === 'list' ? `[Proton listed the memory notes: ${(c.items || []).join('; ') || 'none'}]` : '').filter(Boolean).join('\n');
+
+/* ---------- conversation ---------- */
+function msgEl(m) {
+  const d = document.createElement('div'); d.className = 'msg ' + (m.r === 'u' ? 'u' : 'p');
+  if (m.r === 'u') { const b = document.createElement('div'); b.className = 'bub'; b.textContent = m.t; d.append(b); return d; }
+  const who = document.createElement('div'); who.className = 'who'; who.textContent = 'Proton'; d.append(who);
+  if (m.lead) { const p = document.createElement('p'); p.className = 'lead'; p.textContent = m.lead; d.append(p); }
+  const cs = document.createElement('div'); cs.className = 'cards'; d.append(cs);
+  (m.c || []).forEach(c => cs.append(cardEl(c)));
+  const md = document.createElement('div'); md.className = 'md'; const host = document.createElement('div'); md.append(host); d.append(md);
+  if (m.t) renderMD(host, m.t);
+  const src = document.createElement('div'); src.className = 'src'; d.append(src);
+  (m.src || []).forEach(s => { if (!/^https:\/\//i.test(s.url)) return; const a = document.createElement('a'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = s.title || hostOf(s.url); src.append(a); });
+  m._cs = cs; m._host = host;
+  return d;
+}
+function push(m, save = true) {
+  m.ts = m.ts || Date.now(); hist.push(m); const el = msgEl(m); m._el = el; log.append(el); scrollEnd();
+  if (save) saveHist();
+  return m;
+}
+function saveHist() { LS.set('hist', hist.slice(-60).map(({ _el, _cs, _host, _dots, ...x }) => x)); }
+function addCard(m, c) { (m.c = m.c || []).push(c); m._cs.append(cardEl(c)); scrollEnd(); }
+let paintQ = null;
+function paint(m) {
+  if (paintQ) return;
+  paintQ = requestAnimationFrame(() => {
+    paintQ = null;
+    const near = log.scrollHeight - log.scrollTop - log.clientHeight < 120;
+    if (m.t) { if (m._dots) { m._dots.remove(); m._dots = null; } renderMD(m._host, m.t); }
+    if (near) scrollEnd();
+  });
+}
+function clearExamples() {
+  if (!hist.some(x => x.ex)) return;
+  hist = hist.filter(x => !x.ex); log.querySelectorAll('.ex').forEach(e => e.remove()); saveHist();
+}
+const EXNOTE = 'Examples, worked live by the math engine. They clear when you send your first message.';
+function seedExamples() {
+  if (!PM) return;
+  const note = document.createElement('p'); note.className = 'exnote ex'; note.textContent = EXNOTE; log.append(note);
+  [['solve x^2 - 5x + 6 = 0', () => mathCard(PM.run('solve', { expression: 'x^2 - 5x + 6 = 0' })), 'Solved.'],
+   ['plot sin(x)/x and cos(x) from -15 to 15', () => Object.assign({ type: 'plot' }, PM.plotSpec('sin(x)/x and cos(x) from -15 to 15')), 'Graph’s up.']]
+    .forEach(([u, f, lead]) => { try { const c = f(); push({ r: 'u', t: u, ex: true }, false)._el.classList.add('ex'); push({ r: 'p', lead, t: '', c: [c], ex: true }, false)._el.classList.add('ex'); } catch (e) {} });
+  saveHist();
+}
+
+/* ---------- memory notes (synced through db when available) ---------- */
+let db = null, uid = null;
+const notesPath = () => 'data/users/' + uid;
+function renderNotes() {
+  const ul = $('#notes'); ul.textContent = '';
+  notes.forEach(n => {
+    const li = document.createElement('li'); const sp = document.createElement('span'); sp.textContent = n.text;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Forget this note');
+    x.addEventListener('click', () => delNote(n.id)); li.append(sp, x); ul.append(li);
+  });
+  $('#noNotes').hidden = notes.length > 0;
+}
+async function addNote(text) {
+  const n = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: String(text).slice(0, 600), t: Date.now() };
+  if (db) { try { await db.collection(notesPath()).doc(n.id).set({ text: n.text, t: n.t }); return n; } catch (e) {} }
+  n.local = true; notes.push(n); LS.set('notes', notes); renderNotes(); return n;
+}
+async function delNote(id) {
+  if (db) { try { await db.collection(notesPath()).doc(id).delete(); } catch (e) {} }
+  notes = notes.filter(n => n.id !== id); LS.set('notes', notes); renderNotes();
+}
+async function forgetAll() { for (const n of notes.slice()) await delNote(n.id); }
+function startSync() {
+  const tm = setTimeout(() => { $('#syncTxt').textContent = 'Memory sync is slow to answer; showing what this device has.'; }, 10000);
+  let first = true;
+  db.collection(notesPath()).onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { clearTimeout(tm); $('#syncTxt').textContent = 'Memory syncs across your devices.'; }
+    const remote = snap.docs.map(d => { const x = d.data() || {}; return { id: d.id, text: String(x.text || ''), t: +x.t || 0 }; });
+    if (first && !snap.metadata.fromCache) {
+      first = false;
+      const pend = notes.filter(n => n.local && !remote.some(r => r.id === n.id));
+      (async () => { for (const n of pend) { try { await db.collection(notesPath()).doc(n.id).set({ text: n.text, t: n.t }); } catch (e) {} } })();
+      notes = remote.concat(pend.map(n => ({ id: n.id, text: n.text, t: n.t })));
+    } else notes = remote.concat(notes.filter(n => n.local && !remote.some(r => r.id === n.id)));
+    notes.sort((a, b) => a.t - b.t); LS.set('notes', notes); renderNotes();
+  }, () => { clearTimeout(tm); $('#syncTxt').textContent = 'Memory is saved on this device only.'; });
+}
+
+/* ---------- timers ---------- */
+let ringing = null, ringLoop = null;
+function addTimer(sec, label) {
+  sec = Math.max(1, Math.min(172800, Math.round(+sec || 0)));
+  const t = { id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), label: String(label || 'Timer').slice(0, 80), sec, end: Date.now() + sec * 1000 };
+  timers.push(t); LS.set('timers', timers); renderTimers(); return t;
+}
+function renderTimers() {
+  const ul = $('#timers'), now = Date.now(); ul.textContent = '';
+  timers.forEach(t => {
+    const li = document.createElement('li'); if (t.done) li.className = 'done';
+    const b = document.createElement('b'); b.textContent = t.done ? 'Done' : fmtDur((t.end - now) / 1000);
+    const sp = document.createElement('span'); sp.textContent = t.label;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Cancel timer');
+    x.addEventListener('click', () => { timers = timers.filter(y => y.id !== t.id); LS.set('timers', timers); if (ringing && ringing.id === t.id) stopRing(); renderTimers(); });
+    li.append(b, sp, x); ul.append(li);
+  });
+  $('#noTimers').hidden = timers.length > 0;
+}
+function ring(t) {
+  ringing = t; $('#alarmTxt').textContent = 'Timer done: ' + t.label; $('#alarm').hidden = false;
+  let n = 0; clearInterval(ringLoop); beep(); ringLoop = setInterval(() => { beep(); if (++n > 40) stopRing(); }, 1500);
+  try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+  if (desk && desk.notification && deskPerm.notifications === 'granted') desk.notification.show({ body: ('Timer done: ' + t.label).slice(0, 300) }).catch(() => {});
+  speakOut(sir('Timer done.', 1) + ' ' + t.label + '.');
+}
+function stopRing() {
+  clearInterval(ringLoop); $('#alarm').hidden = true;
+  if (ringing) { timers = timers.filter(y => y.id !== ringing.id); LS.set('timers', timers); renderTimers(); }
+  ringing = null;
+}
+setInterval(() => {
+  const now = Date.now(); let fired = null;
+  timers.forEach(t => { if (!t.done && t.end <= now) { t.done = true; if (now - t.end < 300000) fired = t; } });
+  if (fired) { LS.set('timers', timers); ring(fired); }
+  if (timers.length) renderTimers();
+}, 1000);
+
+/* ---------- local commands (no AI needed) ---------- */
+const APPS = { youtube: ['https://www.youtube.com', 'YouTube'], whatsapp: ['https://wa.me/', 'WhatsApp'], instagram: ['https://www.instagram.com', 'Instagram'], gmail: ['https://mail.google.com', 'Gmail'], mail: ['https://mail.google.com', 'Gmail'], maps: ['https://www.google.com/maps', 'Google Maps'], 'google maps': ['https://www.google.com/maps', 'Google Maps'], spotify: ['https://open.spotify.com', 'Spotify'], twitter: ['https://x.com', 'X'], x: ['https://x.com', 'X'], linkedin: ['https://www.linkedin.com', 'LinkedIn'], github: ['https://github.com', 'GitHub'], drive: ['https://drive.google.com', 'Google Drive'], 'google drive': ['https://drive.google.com', 'Google Drive'], calendar: ['https://calendar.google.com', 'Google Calendar'], 'google calendar': ['https://calendar.google.com', 'Google Calendar'], classroom: ['https://classroom.google.com', 'Google Classroom'], 'google classroom': ['https://classroom.google.com', 'Google Classroom'], wikipedia: ['https://www.wikipedia.org', 'Wikipedia'], netflix: ['https://www.netflix.com', 'Netflix'], amazon: ['https://www.amazon.com', 'Amazon'], flipkart: ['https://www.flipkart.com', 'Flipkart'], telegram: ['https://t.me', 'Telegram'], chess: ['https://www.chess.com', 'Chess.com'], lichess: ['https://lichess.org', 'Lichess'], news: ['https://news.google.com', 'Google News'], 'google news': ['https://news.google.com', 'Google News'], google: ['https://www.google.com', 'Google'], claude: ['https://claude.ai', 'Claude'], translate: ['https://translate.google.com', 'Google Translate'], 'google translate': ['https://translate.google.com', 'Google Translate'], photos: ['https://photos.google.com', 'Google Photos'], 'google photos': ['https://photos.google.com', 'Google Photos'], keep: ['https://keep.google.com', 'Google Keep'], 'google keep': ['https://keep.google.com', 'Google Keep'], meet: ['https://meet.google.com', 'Google Meet'], 'google meet': ['https://meet.google.com', 'Google Meet'], zoom: ['https://zoom.us', 'Zoom'], reddit: ['https://www.reddit.com', 'Reddit'], pinterest: ['https://www.pinterest.com', 'Pinterest'], canva: ['https://www.canva.com', 'Canva'], scholar: ['https://scholar.google.com', 'Google Scholar'], 'google scholar': ['https://scholar.google.com', 'Google Scholar'], earth: ['https://earth.google.com/web/', 'Google Earth'], 'google earth': ['https://earth.google.com/web/', 'Google Earth'], docs: ['https://docs.google.com', 'Google Docs'], 'google docs': ['https://docs.google.com', 'Google Docs'], sheets: ['https://sheets.google.com', 'Google Sheets'], 'google sheets': ['https://sheets.google.com', 'Google Sheets'] };
+const enc = encodeURIComponent;
+const HELP = '**Maths, exact:** `solve x^2-4=0`, `integrate x*e^x dx`, `derivative of sin(x)^2`, `limit sin(x)/x as x -> 0`, `plot x^2 and 2x from -3 to 3`, `25 °C to °F`, `det([1,2;3,4])`, `mean of 3 5 8`.\n\n**Tasks:** `timer 10 min tea`, `remind me in 20 min to stretch`, `remember my exam is on 20 Dec`, `notes`, `open youtube`, `search monsoon onset`, `play lo-fi beats`, `directions to the nearest library`, `whatsapp 919800000000 running late`, `call 9800000000`, `time`, `stop listening`.\n\n**Anything else** goes to my brain: explanations, writing, planning, problem solving.';
+function localCommand(raw) {
+  const s = raw.trim().replace(/^(hey\s+)?proton[,:!]?\s*/i, '').replace(/^(please|pls)\s+/i, '').replace(/[.!?]+$/, '').trim();
+  const lo = s.toLowerCase(); let m;
+  const link = (url, label, lead, show, copy) => ({ lead: sir(lead), cards: [{ type: 'link', url, label, show, copy }] });
+  if (/^(stop listening|stop|that'?s all|go to sleep|sleep|bas|ruk jao|band karo|chup|quiet|shh+)$/.test(lo)) return { quiet: true };
+  if (/^(help|commands|what can you do)$/.test(lo)) return { lead: sir('At your service. Here is what I can do.', 1), text: HELP };
+  if (/^(what('?s| is) (the )?)?(time|date|day)( now| today)?$/.test(lo) || /^what (time|day|date) is it( now| today)?$/.test(lo)) {
+    const d = new Date(), t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), dt = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return { lead: sir("It's " + t + '.', 0.8) + ' ' + dt + '.' };
+  }
+  if (/^(clear|reset)( the)?( chat| conversation| screen)?$/.test(lo)) return { clear: true };
+  if ((m = s.match(/^(?:set\s+(?:a\s+)?)?timer\s+(?:for\s+)?(\d+(?:\.\d+)?)\s*(s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?)\b\s*(?:for\s+|to\s+|called\s+|named\s+)?(.*)$/i)) ||
+      (m = s.match(/^remind\s+me\s+in\s+(\d+(?:\.\d+)?)\s*(s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?)\b\s*(?:to\s+|about\s+|that\s+)?(.*)$/i))) {
+    const u = m[2][0].toLowerCase(), sec = +m[1] * (u === 'h' ? 3600 : u === 'm' ? 60 : 1);
+    if (!(sec >= 1 && sec <= 172800)) return { lead: 'Timers run from 1 second to 48 hours, I’m afraid.' };
+    const t = addTimer(sec, m[3].trim() || 'Timer');
+    return { lead: sir(pick(['Right away.', 'Done.', 'Timer running.'])) + ' I’ll chime in ' + spokenDur(t.sec) + '.', cards: [{ type: 'timer', sec: t.sec, label: t.label }] };
+  }
+  if ((m = s.match(/^(?:remember|note|save(?:\s+a)?\s+note|take\s+a\s+note|make\s+a\s+note)(?:\s+that)?[:,]?\s+(.+)$/i))) {
+    return { async: async () => { await addNote(m[1]); return { lead: sir(pick(['Noted.', 'Stored.', 'Consider it remembered.'])), cards: [{ type: 'note', text: m[1] }] }; } };
+  }
+  if (/^((show|list)( me)?( my)? (notes|memory)|notes|my notes|memory|what do you remember( about me)?)$/.test(lo))
+    return notes.length ? { lead: sir('Here is what I’m keeping for you.'), cards: [{ type: 'list', title: 'Memory', items: notes.map(n => n.text) }] } : { lead: 'Nothing stored yet. Say “remember …” and I’ll keep it.' };
+  if ((m = s.match(/^(?:open|launch|start|go\s+to)\s+(?:the\s+)?(.+?)(?:\s+app)?$/i))) {
+    const a = APPS[m[1].toLowerCase()]; if (a) return link(a[0], 'Open ' + a[1], a[1] + ' is ready. Tap to open.');
+    if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(m[1])) return link('https://' + m[1], 'Open ' + m[1], 'Ready. Tap to open.');
+  }
+  if ((m = s.match(/^(?:search|google|look\s+up)\s+(?:for\s+)?(.+)$/i))) return link('https://www.google.com/search?q=' + enc(m[1]), 'Search: ' + m[1], 'Search prepared. Tap for results.');
+  if ((m = s.match(/^(?:play|youtube|search\s+youtube\s+for)\s+(.+?)(?:\s+on\s+youtube)?$/i))) return link('https://www.youtube.com/results?search_query=' + enc(m[1]), 'YouTube: ' + m[1], 'Lined up on YouTube. Tap to play.');
+  if ((m = s.match(/^(?:wiki|wikipedia)\s+(.+)$/i))) return link('https://en.wikipedia.org/wiki/Special:Search?search=' + enc(m[1]), 'Wikipedia: ' + m[1], 'Wikipedia is ready.');
+  if ((m = s.match(/^(?:navigate|directions|route|take\s+me)\s+(?:to\s+)?(.+)$/i))) return link('https://www.google.com/maps/dir/?api=1&destination=' + enc(m[1]), 'Directions to ' + m[1], 'Route ready. Tap to start.');
+  if ((m = s.match(/^(?:where\s+is|show|find)\s+(.+?)\s+on\s+(?:the\s+)?map$/i))) return link('https://www.google.com/maps/search/?api=1&query=' + enc(m[1]), 'Map: ' + m[1], 'Here it is on the map.');
+  if ((m = s.match(/^call\s+(\+?[\d][\d\s\-()]{5,})$/i))) { const n = m[1].replace(/[^\d+]/g, ''); return link('tel:' + n, 'Call ' + n, 'Number’s ready. Tap to call.', 'If the button does nothing here, dial ' + n + ' from your phone app.', n); }
+  if ((m = s.match(/^(?:whatsapp|message|msg|text)\s+(\+?[\d][\d\s\-()]{7,}?)\s+(.+)$/i))) { const n = m[1].replace(/\D/g, ''); return link('https://wa.me/' + n + '?text=' + enc(m[2]), 'WhatsApp ' + n, 'Message drafted. Tap to send it in WhatsApp.', 'Include the country code, e.g. 91 for India.'); }
+  if ((m = s.match(/^(?:email|mail)\s+(\S+@\S+\.\w+)(?:\s+(.+))?$/i))) return link('mailto:' + m[1] + (m[2] ? '?subject=' + enc(m[2]) : ''), 'Email ' + m[1], 'Email drafted. Tap to open it.', 'If the button does nothing here, write to ' + m[1] + ' from your mail app.', m[1]);
+  return null;
+}
+
+/* ---------- brains ---------- */
+const notesForPrompt = () => notes.length ? '\nThings the user asked you to remember (use them when relevant):\n' + notes.slice(-40).map(n => '- ' + n.text).join('\n') : '';
+const nowLine = () => 'Current local date and time: ' + new Date().toLocaleString([], { dateStyle: 'full', timeStyle: 'short' }) + '.';
+function manner() {
+  const a = addr();
+  return `Manner: a calm, impeccably capable AI butler with a quiet British polish. Composed, precise and courteous, with understated dry wit and the occasional gentle tease. Never gushing, never servile, never flattering.${a ? ` Address the user as "${a}" now and then, not in every sentence.` : ''}
+Style: open with the answer or the action in one crisp line, like a status report ("Done.", "Right away.", "Timer set for ten minutes."), then only the essentials. Short sentences that sound good read aloud. Go deep only when asked. Offer one useful next step when it genuinely helps. If the user is wrong, say so politely and plainly.
+Language: reply in the language and register the user writes in (English, Hindi or Hinglish), keeping the same composed manner.`;
+}
+function SYS() {
+  return `You are Proton, a personal AI assistant${S.name ? ' for ' + S.name : ''}. You live in the user's own app on their tablet, phone and computer.
+${manner()}
+Format: Markdown. Write maths in LaTeX with $...$ inline and $$...$$ for display.
+Tools: never do arithmetic in your head. Use \`calculate\` for numbers, unit conversions and physical constants, and \`algebra\` for solving equations, derivatives, integrals, limits and simplifying; then explain the steps. Use \`plot\` when a graph helps, \`set_timer\` for timers and reminders, \`save_note\` when the user asks you to remember something, and \`open_link\` to give the user a one-tap button for a website, a Google or YouTube search, a Google Maps route, or a WhatsApp chat (https://wa.me/<number with country code>?text=...).
+Limits: you cannot control the device, read its files, see the screen or send messages yourself. When asked to do such things, prepare an open_link button and say the user needs to tap it. Timers ring only while Proton is open. Never claim you did something you did not do.
+${nowLine()}${notesForPrompt()}`;
+}
+let liveMsg = null;
+function buildMsgs(limit, cut) {
+  const H = hist.filter(x => !x.ex && x !== liveMsg).slice(-limit), out = [];
+  for (const x of H) {
+    let c = x.r === 'u' ? x.t : [x.lead, x.t, cardSummary(x.c)].filter(Boolean).join('\n');
+    c = String(c || '').trim(); if (!c) continue; if (cut && c.length > cut) c = c.slice(0, cut) + ' …';
+    const role = x.r === 'u' ? 'user' : 'assistant';
+    if (out.length && out[out.length - 1].role === role) out[out.length - 1].content += '\n\n' + c; else out.push({ role, content: c });
+  }
+  while (out.length && out[0].role !== 'user') out.shift();
+  return out;
+}
+function mathTool(m, op, a) {
+  if (!PM) throw new Error('The math engine did not load.');
+  const r = PM.run(op, a); addCard(m, mathCard(r));
+  return r.plain + (r.exact ? ' (exact: ' + r.exact + ')' : '') + (r.approx ? ' [' + r.approx + ']' : '') + (r.note ? ' — ' + r.note : '');
+}
+function tools(m) {
+  const str = { type: 'string' };
+  return [
+    { name: 'calculate', description: 'Evaluate a numeric expression exactly with the math.js engine: arithmetic, powers, sqrt/sin/log etc., complex numbers, matrices like [1,2;3,4] with det/inv/eigs, statistics like mean([..]) std([..]), unit conversions like "5 km to mile" or "25 degC to degF", and constants such as speedOfLight, planckConstant, avogadro, gasConstant, gravitationConstant. The result is shown to the user.',
+      inputSchema: { type: 'object', properties: { expression: str }, required: ['expression'] }, execute: a => mathTool(m, 'calculate', a) },
+    { name: 'algebra', description: 'Exact symbolic maths, shown to the user: solve an equation or a system (equations separated by commas), integrate (indefinite, or definite with lower and upper), differentiate (optional order), limit (with approaches), simplify, expand or factor. Use ^ for powers and * for multiplication.',
+      inputSchema: { type: 'object', properties: { operation: { type: 'string', enum: ['solve', 'integrate', 'differentiate', 'limit', 'simplify', 'expand', 'factor'] }, expression: str, variable: str, lower: str, upper: str, order: { type: 'number' }, approaches: str }, required: ['operation', 'expression'] },
+      execute: a => mathTool(m, a.operation, a) },
+    { name: 'plot', description: 'Draw a graph of up to 4 functions of x on the user\'s screen.',
+      inputSchema: { type: 'object', properties: { expressions: { type: 'array', items: str }, xmin: { type: 'number' }, xmax: { type: 'number' } }, required: ['expressions'] },
+      execute: a => { if (!PM) throw new Error('Plotting is unavailable.'); const sp = PM.plotSpec([].concat(a.expressions || []).join(', ') + ' from ' + (a.xmin ?? -10) + ' to ' + (a.xmax ?? 10)); addCard(m, Object.assign({ type: 'plot' }, sp)); return 'The graph is on screen.'; } },
+    { name: 'set_timer', description: 'Start a countdown timer or reminder in Proton. It rings while Proton is open.',
+      inputSchema: { type: 'object', properties: { seconds: { type: 'number' }, label: str }, required: ['seconds'] },
+      execute: a => { const t = addTimer(a.seconds, a.label); addCard(m, { type: 'timer', sec: t.sec, label: t.label }); return 'Timer running: ' + fmtDur(t.sec); } },
+    { name: 'save_note', description: 'Save a fact to the user\'s memory, which Proton keeps across sessions and devices.',
+      inputSchema: { type: 'object', properties: { text: str }, required: ['text'] },
+      execute: async a => { await addNote(a.text); addCard(m, { type: 'note', text: a.text }); return 'Saved.'; } },
+    { name: 'open_link', description: 'Show a one-tap button that opens an https:// link (website, search, YouTube, Google Maps route, WhatsApp chat via https://wa.me/...). Proton cannot open it by itself; the user taps it.',
+      inputSchema: { type: 'object', properties: { url: str, label: str }, required: ['url', 'label'] },
+      execute: a => { if (!/^https:\/\//i.test(a.url || '')) throw new Error('Only https:// links can be shown.'); addCard(m, { type: 'link', url: a.url, label: a.label || 'Open link', show: hostOf(a.url) }); return 'Button shown; the user must tap it.'; } }
+  ];
+}
+async function askClaude(m) {
+  let s = sampleNS;
+  if (!s && sampleP) s = await Promise.race([sampleP, new Promise(r => setTimeout(() => r(null), 20000))]);
+  if (!s) throw { code: 'no_brain' };
+  const msgs = buildMsgs(16, 6000);
+  msgs[0].content = SYS() + '\n\n---\n\n' + msgs[0].content;
+  const opts = { signal: ctrl.signal, cache: false, onText: ({ text }) => { if (text && text !== 'Thinking...') { m.t = text; paint(m); } } };
+  if (S.deep) opts.modelTier = 'complex';
+  if (S.web && limits.webSearch) { opts.webSearch = true; msgs[0].content = msgs[0].content.replace('Tools: never', 'Web search is on for this turn; maths tools are off, so be careful with numbers and cite your sources. Tools (when available): never'); }
+  else opts.tools = tools(m);
+  const res = await s(msgs, opts);
+  if (res && res.text) m.t = res.text;
+  if (res && res.sources) m.src = res.sources.filter(x => x && /^https:\/\//i.test(x.url)).slice(0, 6);
+}
+async function askAPI(m) {
+  const tl = tools(m), defs = tl.map(t => ({ name: t.name, description: t.description, input_schema: t.inputSchema }));
+  const msgs = buildMsgs(16, 6000), model = S.deep ? 'claude-sonnet-5-5' : 'claude-haiku-5-5';
+  let text = '';
+  for (let step = 0; step < 8; step++) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: ctrl.signal,
+      headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model, max_tokens: S.deep ? 8000 : 2500, system: SYS(), messages: msgs, tools: defs })
+    });
+    let data = null; try { data = await r.json(); } catch (e) {}
+    if (!r.ok) {
+      const msg = (data && data.error && data.error.message) || ('HTTP ' + r.status);
+      const err = new Error(r.status === 401 ? 'Your Claude API key was not accepted. Check it in Settings.' : r.status === 429 ? 'The Claude API is rate-limiting this key. Try again in a minute.' : r.status === 529 ? 'The Claude API is overloaded. Try again shortly.' : 'Claude API: ' + msg);
+      err.api = true; throw err;
+    }
+    const content = (data && data.content) || [];
+    const tx = content.filter(b => b.type === 'text').map(b => b.text).join('\n\n').trim();
+    if (tx) { text = text ? text + '\n\n' + tx : tx; m.t = text; paint(m); }
+    if (!data || data.stop_reason !== 'tool_use') break;
+    msgs.push({ role: 'assistant', content });
+    const results = [];
+    for (const b of content.filter(b => b.type === 'tool_use')) {
+      const t = tl.find(x => x.name === b.name);
+      try { if (!t) throw new Error('Unknown tool ' + b.name); const out = await t.execute(b.input || {}); results.push({ type: 'tool_result', tool_use_id: b.id, content: String(out) }); }
+      catch (e) { results.push({ type: 'tool_result', tool_use_id: b.id, content: 'Error: ' + ((e && e.message) || e), is_error: true }); }
+    }
+    msgs.push({ role: 'user', content: results });
+  }
+}
+function showLoad(r) {
+  $('#load').hidden = false;
+  const p = Math.max(0, Math.min(1, r.progress || 0)); $('#pbI').style.width = (p * 100).toFixed(1) + '%';
+  $('#loadTxt').textContent = r.text || ('Loading ' + Math.round(p * 100) + '%');
+}
+async function loadLocal() {
+  if (engine && engineId === S.model) return engine;
+  if (!navigator.gpu) throw new Error('This browser has no WebGPU, so the on-device brain cannot run here. Use Chrome (Android 12 or newer, Windows, Mac, ChromeOS) or Safari 26 on iPad. Maths, timers, memory and links still work.');
+  const ad = await navigator.gpu.requestAdapter();
+  if (!ad) throw new Error('No usable GPU was found for the on-device brain. Maths, timers, memory and links still work.');
+  const f16 = ad.features.has('shader-f16');
+  setState('think', 'Loading the brain…'); showLoad({ progress: 0, text: 'Starting. First time downloads about ' + modelInfo().gb + ' GB, then it is stored on this device.' });
+  webllm = webllm || await import(WEBLLM);
+  if (engine) { try { await engine.unload(); } catch (e) {} engine = null; }
+  engine = await webllm.CreateMLCEngine(S.model + (f16 ? '-q4f16_1-MLC' : '-q4f32_1-MLC'), { initProgressCallback: showLoad });
+  engineId = S.model; $('#load').hidden = true; updTag();
+  return engine;
+}
+function shapeLocal(out) {
+  let t = out.replace(/<think>[\s\S]*?<\/think>\s*/g, '');
+  if (/<think>/.test(t)) t = t.replace(/<think>[\s\S]*$/, '') + '\n\n*Thinking…*';
+  return t.replace(/\[\[([^\[\]\n]{1,160})\]\]/g, (all, ex) => { if (!PM) return ex; try { return PM.calc(ex).plain; } catch (e) { return ex; } });
+}
+async function askLocal(m) {
+  const eng = await loadLocal();
+  setState('think', 'Thinking…');
+  const sys = `You are Proton, a personal AI assistant${S.name ? ' for ' + S.name : ''}.
+${manner()}
+Use Markdown and write maths in LaTeX with $...$.
+For any arithmetic, write the expression inside double square brackets, like [[2.5*60]] or [[sqrt(2)*9.81]]; the app replaces it with the exact value. Do not compute numbers yourself.
+You cannot control the device or open apps yourself. ${nowLine()}${notesForPrompt()}`;
+  const q3 = /^Qwen3/.test(S.model);
+  const req = { messages: [{ role: 'system', content: sys }].concat(buildMsgs(8, 1500)), stream: true, temperature: 0.6, top_p: q3 && !S.deep ? 0.8 : 0.95, max_tokens: S.deep ? 2048 : 1000 };
+  if (q3) req.extra_body = { enable_thinking: !!S.deep };
+  const chunks = await eng.chat.completions.create(req);
+  let out = '';
+  for await (const ch of chunks) {
+    if (ctrl.signal.aborted) { try { eng.interruptGenerate(); } catch (e) {} break; }
+    out += (ch.choices && ch.choices[0] && ch.choices[0].delta && ch.choices[0].delta.content) || '';
+    m.t = shapeLocal(out); paint(m);
+  }
+  m.t = shapeLocal(out).replace(/\n\n\*Thinking…\*$/, '');
+}
+
+/* ---------- send ---------- */
+function setBusy(on) { busy = on; const b = $('#sendBtn'); b.classList.toggle('stop', on); b.setAttribute('aria-label', on ? 'Stop' : 'Send'); }
+function wipeChat() { hist = []; saveHist(); log.querySelectorAll('.msg,.ex').forEach(e => e.remove()); }
+async function send(text) {
+  text = String(text || '').trim(); if (!text || busy) return;
+  stopSpeech(); clearExamples(); document.body.classList.remove('mem');
+  push({ r: 'u', t: text }); q.value = ''; grow();
+  const lc = localCommand(text);
+  if (lc) {
+    if (lc.clear) { wipeChat(); return; }
+    if (lc.quiet) { handsOff = true; if (listening) { try { rec ? rec.stop() : dict && dict.stop(); } catch (e) {} } push({ r: 'p', lead: sir('Standing by.', 1), t: '' }); return; }
+    const r = lc.async ? await lc.async() : lc;
+    push({ r: 'p', lead: r.lead || '', t: r.text || '', c: r.cards || [] }); speakOut(r.lead || r.text); return;
+  }
+  let mathErr = null;
+  if (PM) {
+    const p = PM.parse(text);
+    if (p) {
+      try {
+        const c = p.op === 'plot' ? Object.assign({ type: 'plot' }, PM.plotSpec(p.args.spec)) : mathCard(p.result || PM.run(p.op, p.args));
+        const lead = sir(c.type === 'plot' ? pick(['Graph’s up.', 'Plotted.', 'Here’s the graph.']) : mathLead(c.title));
+        push({ r: 'p', lead, t: '', c: [c] });
+        speakOut(lead + ' ' + (c.type === 'math' ? (c.plain.length <= 60 ? sayMath(c.plain) + '.' : 'The result is on screen.') : ''));
+        return;
+      } catch (e) { mathErr = e.message || String(e); }
+    }
+  }
+  await askBrain(mathErr);
+}
+async function askBrain(mathErr) {
+  const m = push({ r: 'p', t: '', c: [] }, false); liveMsg = m;
+  if (mathErr) addCard(m, { type: 'err', text: 'Math engine: ' + mathErr + ' Passing it to the brain instead.' });
+  const dots = document.createElement('div'); dots.className = 'dots'; dots.innerHTML = '<i></i><i></i><i></i>'; m._host.parentNode.before(dots); m._dots = dots;
+  ctrl = new AbortController(); setBusy(true); setState('think', 'Thinking…');
+  try {
+    const b = brainMode();
+    if (b === 'claude') await askClaude(m);
+    else if (b === 'nokey') throw new Error('Add your Claude API key in Settings, or switch the brain to on-device.');
+    else if (b === 'api') {
+      try { await askAPI(m); }
+      catch (e) {
+        if (!e.api && !ctrl.signal.aborted && e.name !== 'AbortError' && S.brain === 'auto') { addCard(m, { type: 'err', text: 'Claude API unreachable. Switching to the on-device brain.' }); await askLocal(m); }
+        else throw e;
+      }
+    } else await askLocal(m);
+  } catch (e) {
+    const code = e && e.code;
+    if (ctrl.signal.aborted || code === 'aborted' || (e && e.name === 'AbortError')) { if (!m.t) m.t = '*Stopped.*'; }
+    else if (code === 'no_brain' || code === 'not_granted') addCard(m, { type: 'err', text: 'The AI brain is not available in this view. Maths, timers, memory and links still work.' });
+    else if (code === 'rate_limited') addCard(m, { type: 'err', text: 'The cloud brain is busy (rate limited). Give it a minute and try again.' });
+    else addCard(m, { type: 'err', text: (e && e.message) || 'Something went wrong. Try again.' });
+    if (e && e.text && !m.t) m.t = e.text;
+  } finally {
+    if (m._dots) { m._dots.remove(); m._dots = null; }
+    if (m.t) renderMD(m._host, m.t);
+    const src = m._el.querySelector('.src'); src.textContent = '';
+    (m.src || []).forEach(s => { const a = document.createElement('a'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = s.title || hostOf(s.url); src.append(a); });
+    if (!m.t && !(m.c || []).length) { m.t = '*No answer came back. Try again.*'; renderMD(m._host, m.t); }
+    liveMsg = null; saveHist(); setBusy(false); setState('idle', readyText()); scrollEnd();
+    if (m.t && !ctrl.signal.aborted) speakOut(m.t);
+  }
+}
+
+/* ---------- input, mic, the core ---------- */
+function grow() { q.style.height = 'auto'; q.style.height = Math.min(168, q.scrollHeight + 2) + 'px'; }
+q.addEventListener('input', grow);
+q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(q.value); } });
+$('#bar').addEventListener('submit', e => { e.preventDefault(); if (busy) { try { ctrl && ctrl.abort(); } catch (er) {} return; } send(q.value); });
+function micState(on) { listening = on; micBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) setState('listen', 'Listening…'); else if (!busy) setState('idle', readyText()); }
+function startRec() { if (!rec || listening) return; base = ''; try { rec.start(); micState(true); } catch (e) {} }
+function listenToggle() {
+  if (dict) {
+    if (listening) { dict.stop().then(() => send(q.value)).catch(() => {}); return true; }
+    stopSpeech(); base = q.value ? q.value.trim() + ' ' : '';
+    dict.start().catch(e => { if (e && e.code === 'not_granted') micBtn.hidden = true; micState(false); });
+    return true;
+  }
+  if (rec) {
+    if (listening) { rec.stop(); return true; }
+    handsOff = false; stopSpeech(); base = q.value ? q.value.trim() + ' ' : '';
+    try { rec.start(); micState(true); } catch (e) {}
+    return true;
+  }
+  return false;
+}
+micBtn.addEventListener('click', listenToggle);
+$('#core').addEventListener('click', () => { greeted = true; if (!listenToggle()) { q.focus(); speakOut(greetLine()); } });
+function setupWebSpeech() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+  rec = new SR(); rec.interimResults = true; rec.continuous = false; rec.lang = navigator.language || 'en-IN';
+  rec.onresult = e => { let fin = '', interim = ''; for (const r of e.results) { if (r.isFinal) fin += r[0].transcript; else interim += r[0].transcript; } q.value = base + fin + interim; grow(); };
+  rec.onend = () => { micState(false); if (q.value.trim()) send(q.value); };
+  rec.onerror = e => { micState(false); if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micBtn.hidden = true; rec = null; } };
+  micBtn.hidden = false;
+}
+document.addEventListener('click', e => {
+  if (greeted) return; greeted = true;
+  if (!S.speak || !S.greet || e.target.closest('button, a, .chip, #core')) return;
+  speakOut(greetLine());
+}, true);
+
+/* ---------- desktop app (inside Claude) and installable app (offline version) ---------- */
+function drawIcon() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#0f1215'; g.fillRect(0, 0, 256, 256); g.translate(128, 128);
+  g.strokeStyle = '#86c8ff'; g.lineWidth = 7;
+  [-28, 32, 92].forEach(a => { g.save(); g.rotate(a * Math.PI / 180); g.beginPath(); g.ellipse(0, 0, 104, 36, 0, 0, Math.PI * 2); g.stroke(); g.restore(); });
+  [[-14, -14, 0], [10, -19, 1], [24, -1, 1], [-24, 6, 0], [2, 2, 1], [-10, 21, 1], [17, 19, 0]].forEach(([x, y, p]) => {
+    const gr = g.createRadialGradient(x - 6, y - 7, 2, x, y, 19);
+    gr.addColorStop(0, p ? '#ffb4a9' : '#e8eef6'); gr.addColorStop(0.5, p ? '#ff5144' : '#8f9bad'); gr.addColorStop(1, p ? '#ad160c' : '#465163');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, 18, 0, Math.PI * 2); g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#0f1215'; g.stroke();
+  });
+  g.fillStyle = '#86c8ff'; [[93, -37], [-70, -63]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill(); });
+  return c.toDataURL('image/png');
+}
+function regShortcut() {
+  if (!(desk && desk.globalShortcut)) return;
+  desk.globalShortcut.register('Alt+Shift+P', () => { desk.window.show().catch(() => {}); setTimeout(() => q.focus(), 60); }).catch(() => {});
+}
+async function initDesktop(d) {
+  desk = d; if (!d) return;
+  if (d.window) {
+    try { await d.app.dock.setIcon(drawIcon()); } catch (e) {}
+    try { deskPerm = (await d.permissions.state()) || {}; if (deskPerm.shortcuts === 'granted') regShortcut(); } catch (e) {}
+  } else if (d.install) {
+    try { deskInstall = await d.install.state(); } catch (e) {}
+  }
+}
+function addInstallChip() {
+  if ($('#chipInstall')) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip hot'; b.id = 'chipInstall'; b.textContent = 'Install Proton app';
+  b.addEventListener('click', doPwaInstall); $('#chips').prepend(b);
+}
+async function doPwaInstall() {
+  if (!pwaEvt) return; const e = pwaEvt; pwaEvt = null;
+  try { e.prompt(); await e.userChoice; } catch (er) {}
+  const c = $('#chipInstall'); if (c) c.remove(); $('#sPwa').hidden = true;
+}
+
+/* ---------- settings ---------- */
+const dlg = $('#dlg');
+function fillSettings() {
+  $('#sName').value = S.name; $('#sTitle').value = S.title; $('#sSpeak').checked = S.speak; $('#sGreet').checked = S.greet; $('#sHands').checked = S.hands;
+  $('#sVoice').value = S.voice; $('#sRate').value = String(S.rate); $('#sDeep').checked = S.deep; $('#sWeb').checked = S.web; $('#sBrain').value = S.brain; $('#sKey').value = apiKey;
+  $('#voiceRow').hidden = !tts;
+  const sv = $('#sSysVoice'), list = sysVoices.filter(v => /^(en|hi)/i.test(v.lang));
+  $('#sysVoiceRow').hidden = !!tts || !list.length;
+  if (!tts && list.length) {
+    sv.textContent = ''; const o = document.createElement('option'); o.value = ''; o.textContent = 'Automatic (British voice if available)'; sv.append(o);
+    list.forEach(v => { const op = document.createElement('option'); op.value = v.voiceURI || v.name; op.textContent = v.name + ' · ' + v.lang; sv.append(op); });
+    sv.value = S.sysVoice;
+  }
+  $('#handsRow').hidden = ART || !rec;
+  $('#webRow').hidden = !(ART && limits.webSearch);
+  $('#apiBox').hidden = ART; $('#modelRow').hidden = ART; $('#sDrop').hidden = ART;
+  $('#deepHelp').textContent = ART ? 'Uses Claude’s strongest reasoning for hard problems. Slower.' : 'Claude API: uses Sonnet instead of Haiku. On-device: Qwen3 thinks step by step first. Slower, stronger.';
+  $('#brainInfo').textContent = ART
+    ? 'Brain: Claude, through this page. Answers use your Claude plan’s usage. Maths, timers, memory and links run on your device. To run Proton without Claude open, install the offline app from the zip.'
+    : 'On-device brain: an open-source model on this device’s graphics chip. Nothing you type leaves the device; it downloads once (about ' + modelInfo().gb + ' GB for this model), then works offline. Auto uses Claude while you are online and have saved a key.';
+  const ib = $('#sInstall'), canOpen = deskInstall === 'installed' && desk && desk.install && desk.install.open;
+  ib.hidden = !(ART && desk && desk.install && (deskInstall === 'available' || canOpen));
+  ib.textContent = canOpen ? 'Open the desktop app' : 'Install as desktop app';
+  const dk = $('#sDesk'); dk.hidden = !(desk && desk.window);
+  dk.textContent = deskPerm.notifications === 'granted' && deskPerm.shortcuts === 'granted' ? 'Alerts and Alt+Shift+P are on' : 'Allow alerts and the Alt+Shift+P shortcut';
+  $('#sPwa').hidden = !pwaEvt;
+}
+$('#setBtn').addEventListener('click', () => { fillSettings(); try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } });
+$('#sName').addEventListener('input', e => { S.name = e.target.value.trim(); saveS(); greet(); });
+$('#sTitle').addEventListener('change', e => { S.title = e.target.value; saveS(); greet(); });
+$('#sSpeak').addEventListener('change', e => { S.speak = e.target.checked; saveS(); syncSpeakBtn(); });
+$('#sGreet').addEventListener('change', e => { S.greet = e.target.checked; saveS(); });
+$('#sHands').addEventListener('change', e => { S.hands = e.target.checked; if (S.hands && !S.speak) { S.speak = true; syncSpeakBtn(); $('#sSpeak').checked = true; } saveS(); });
+$('#sVoice').addEventListener('change', e => { S.voice = e.target.value; saveS(); speakOut(sir('This is how I sound.', 1)); });
+$('#sSysVoice').addEventListener('change', e => { S.sysVoice = e.target.value; saveS(); speakOut(sir('This is how I sound.', 1)); });
+$('#sRate').addEventListener('change', e => { S.rate = e.target.value; saveS(); speakOut(sir('Pace adjusted.', 1)); });
+$('#sDeep').addEventListener('change', e => { S.deep = e.target.checked; saveS(); updTag(); });
+$('#sWeb').addEventListener('change', e => { S.web = e.target.checked; saveS(); });
+$('#sBrain').addEventListener('change', e => { S.brain = e.target.value; saveS(); updTag(); setState('idle', readyText()); });
+$('#sKey').addEventListener('change', e => { apiKey = e.target.value.trim(); LS.set('key', apiKey); updTag(); setState('idle', readyText()); });
+$('#sModel').addEventListener('change', e => { S.model = e.target.value; saveS(); fillSettings(); updTag(); });
+$('#sModel').innerHTML = MODELS.map(m => '<option value="' + m.id + '">' + m.name + ' · about ' + m.gb + ' GB</option>').join('');
+$('#sModel').value = modelInfo().id;
+$('#sInstall').addEventListener('click', () => {
+  if (!(desk && desk.install)) return;
+  const open = deskInstall === 'installed' && desk.install.open;
+  desk.install[open ? 'open' : 'request']().then(r => { if (r === 'installed') deskInstall = 'installed'; fillSettings(); }).catch(() => {});
+});
+$('#sDesk').addEventListener('click', () => {
+  if (!(desk && desk.permissions)) return;
+  desk.permissions.request(['notifications', 'shortcuts']).then(st => { deskPerm = st || {}; if (deskPerm.shortcuts === 'granted') regShortcut(); fillSettings(); }).catch(() => {});
+});
+$('#sPwa').addEventListener('click', doPwaInstall);
+function twoTap(btn, label, fn) {
+  let armed = false, t = null;
+  btn.addEventListener('click', async () => {
+    if (!armed) { armed = true; btn.textContent = 'Tap again to confirm'; t = setTimeout(() => { armed = false; btn.textContent = label; }, 3000); return; }
+    clearTimeout(t); armed = false; btn.textContent = label; await fn();
+  });
+}
+twoTap($('#sClear'), 'Clear conversation', async () => wipeChat());
+twoTap($('#sForget'), 'Clear memory', forgetAll);
+twoTap($('#sDrop'), 'Delete downloaded brain', async () => {
+  try { webllm = webllm || await import(WEBLLM); for (const m of MODELS) for (const v of ['-q4f16_1-MLC', '-q4f32_1-MLC']) { try { await webllm.deleteModelAllInfoInCache(m.id + v); } catch (e) {} } if (engine) { await engine.unload(); engine = null; engineId = null; } updTag(); } catch (e) {}
+});
+function syncSpeakBtn() { $('#speakBtn').setAttribute('aria-pressed', S.speak ? 'true' : 'false'); }
+$('#speakBtn').addEventListener('click', () => {
+  S.speak = !S.speak; saveS(); syncSpeakBtn(); greeted = true;
+  if (S.speak) speakOut(sir('Voice online.', 1) + ' What can I do for you?'); else stopSpeech();
+});
+$('#memBtn').addEventListener('click', () => document.body.classList.toggle('mem'));
+$('#shut').addEventListener('click', () => document.body.classList.remove('mem'));
+$('#alarmStop').addEventListener('click', stopRing);
+
+/* ---------- quick commands ---------- */
+const CHIPS = [
+  ['Solve x² − 5x + 6 = 0', 'solve x^2 - 5x + 6 = 0'],
+  ['Plot sin(x) and cos(x)', 'plot sin(x) and cos(x) from -2pi to 2pi'],
+  ['∫ x²·sin(x) dx', 'integrate x^2*sin(x) dx'],
+  ['25 °C in °F', '25 °C to °F'],
+  ['Timer 5 min', 'timer 5 min break'],
+  ['Explain entropy simply', 'Explain entropy simply, with one everyday example'],
+  ['Open YouTube', 'open youtube'],
+  ['What can you do?', 'help']
+];
+$('#chips').innerHTML = CHIPS.map((c, i) => '<button type="button" class="chip' + (i === 5 ? ' hot' : '') + '" data-i="' + i + '"></button>').join('');
+$('#chips').querySelectorAll('.chip').forEach(b => { b.textContent = CHIPS[+b.dataset.i][0]; b.addEventListener('click', () => send(CHIPS[+b.dataset.i][1])); });
+
+/* ---------- boot ---------- */
+greet(); syncSpeakBtn(); renderNotes(); renderTimers();
+if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { try { $('#atom').pauseAnimations(); } catch (e) {} }
+if (Array.isArray(hist)) hist.forEach(m => { if (m && (m.r === 'u' || m.r === 'p')) { const el = msgEl(m); if (m.ex) el.classList.add('ex'); log.append(el); } });
+else { hist = []; seedExamples(); }
+if (hist.some(x => x.ex) && !log.querySelector('.exnote')) { const nt = document.createElement('p'); nt.className = 'exnote ex'; nt.textContent = EXNOTE; log.querySelector('.wel').after(nt); }
+setTimeout(scrollEnd, 60);
+if (!PM) setState('idle', 'The math engine did not load. Check the connection and reload.');
+if (ART) {
+  setTag('Connecting', ''); setState('idle', 'Connecting to the cloud brain…');
+  sampleP = window.claude.use('sample').then(async s => {
+    sampleNS = s;
+    if (s) { try { limits = (await s.limits()) || {}; } catch (e) {} setTag('Claude brain', 'on'); }
+    else setTag('Brain offline', 'bad');
+    if (!busy && !listening) setState('idle', readyText());
+    return s;
+  }).catch(() => { setTag('Brain offline', 'bad'); return null; });
+  window.claude.use('tts').then(t => { if (!t) return; tts = t; try { t.onState(({ state }) => { if (state === 'speaking') setState('speak'); else if (!busy && !listening) setState('idle', readyText()); }); } catch (e) {} }).catch(() => {});
+  window.claude.use('dictation').then(d => {
+    if (!d) return; dict = d; micBtn.hidden = false;
+    d.onPartial(({ text }) => { q.value = base + text; grow(); });
+    d.onFinal(({ text }) => { base += text + ' '; q.value = base; grow(); });
+    d.onState(({ state }) => micState(state === 'listening'));
+    if (!busy) setState('idle', readyText());
+  }).catch(() => {});
+  window.claude.use('desktop').then(initDesktop).catch(() => {});
+  Promise.all([window.claude.use('db'), window.claude.use('user')]).then(async ([d, u]) => {
+    if (!d || !u) { $('#syncTxt').textContent = 'Memory is saved on this device only.'; return; }
+    try { uid = await u.id(); } catch (e) { uid = null; }
+    if (!uid) { $('#syncTxt').textContent = 'Memory is saved on this device only.'; return; }
+    db = d; startSync();
+  }).catch(() => {});
+} else {
+  setupWebSpeech(); updTag(); setState('idle', readyText());
+  $('#syncTxt').textContent = 'Memory is saved on this device.';
+  window.addEventListener('online', () => { updTag(); if (!busy) setState('idle', readyText()); });
+  window.addEventListener('offline', () => { updTag(); if (!busy) setState('idle', readyText()); });
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pwaEvt = e; addInstallChip(); });
+  window.addEventListener('appinstalled', () => { const c = $('#chipInstall'); if (c) c.remove(); pwaEvt = null; });
+  if (location.protocol === 'https:' && 'serviceWorker' in navigator) {
+    const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.append(l);
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+}
+
+</script>
+</body>
+</html>
